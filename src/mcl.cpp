@@ -50,15 +50,9 @@ std::vector<Particle> teleport(std::vector<Particle> particle) {
 
 std::vector<Particle> filter(std::vector<Particle> particle) {
     std::vector<Particle> valid_particle;
-    bool thetaIsAcceptable = false;
     valid_particle.reserve(particle.size());
     for (int i = 0; i < particle.size(); i++) {
-        if (chassis.getPose().theta + 15.0 < 360 && chassis.getPose().theta - 15.0 > 0) {
-            if (particle[i].theta < chassis.getPose().theta - 15.0 || particle[i].theta > chassis.getPose().theta + 15.0) thetaIsAcceptable = true;
-        } else {
-            
-        }
-        if (particle[i].x < 72.0 && particle[i].x > -72.0 && particle[i].y < 72.0 && particle[i].y > -72.0 && thetaIsAcceptable) valid_particle.emplace_back(particle[i]);
+        if (particle[i].x < 72.0 && particle[i].x > -72.0 && particle[i].y < 72.0 && particle[i].y > -72.0) valid_particle.emplace_back(particle[i]);
     }
     return valid_particle;
 }
@@ -89,4 +83,12 @@ std::vector<Particle> resample(std::vector<Particle> old_cloud) {
         new_cloud.emplace_back(old_cloud[0]);
     }
     return new_cloud;
+}
+
+lemlib::Pose mcl() {
+    std::vector<Particle> mcl_particles = generator();
+    mcl_particles = filter(mcl_particles);
+    mcl_particles = normalizer(mcl_particles);
+    particle_sort(mcl_particles);
+    mcl_particles = resample(mcl_particles);
 }
