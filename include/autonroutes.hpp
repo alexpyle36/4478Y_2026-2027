@@ -1,22 +1,14 @@
 #pragma once
 
 enum autonroute {
-    Skills = 1,
-    FullSkills = 2,
-    Base = 3,
-    Left = 4,
-    Right = 5,
-    AWP = 6
+    match_three_pin = 1,
+    skills_seven_pin = 2,
+    AWP = 3
 };
 
-void baseAuton();
+enum autonside {
+    left = 1,
+    right = 2
+};
 
-void skillsAuton();
-
-void leftAuton();
-
-void rightAuton();
-
-void AWPAuton();
-
-void autonRoute(autonroute route);
+void autonRoute(autonroute route, autonside side = right);

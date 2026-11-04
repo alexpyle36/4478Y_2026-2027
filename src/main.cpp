@@ -1,3 +1,4 @@
+#include "autonroutes.hpp"
 #include "devices.hpp"
 
 using namespace pros;
@@ -46,7 +47,7 @@ void competition_initialize() {
  * from where it left off.
  */
 void autonomous() {
-	autonRoute(FullSkills);
+	autonRoute(skills_seven_pin);
 	//PID_tuning(LATERAL, 24);
 }
 
