@@ -1,10 +1,3 @@
-#include "functions.hpp"
-#include "main.h" // IWYU pragma: keep
-#include "lemlib/api.hpp" // IWYU pragma: keep
-#include "pros/adi.hpp"
-#include "pros/motors.h"
-#include <algorithm>
-#include <math.h>
 #include "devices.hpp"
 
 using namespace pros;
@@ -61,8 +54,11 @@ void Cascade::score(double height, scoreParams params) {// One half pin/cup is 3
 		else if (params.goalType == Goal::NEUTRAL) height += 5.8;
 		else height += 8.7;
 	}
-
-	motors.move_absolute(inchesToDegrees(height), params.maxspeed);
+	const int maxSpeed = maxMotorSpeed();
+	const int speed = params.maxspeed == -1
+		? maxSpeed
+		: std::min(std::abs(params.maxspeed), maxSpeed);
+	motors.move_absolute(inchesToDegrees(height), maxSpeed);
 }	
 
 void Cascade::setZeroPos(double inches) {
@@ -157,7 +153,7 @@ Distance back_sensor(16);
 // Left distance sensor
 Distance left_sensor(17);
 // Cascade motor group
-MotorGroup cascadeMotorGroup({1, -2, 9, -10}, MotorGearset::blue);
+MotorGroup cascadeMotorGroup({1, -2, 9, -10}, MotorGearset::green);
 // Cascade object for controlling the cascade lift
 Cascade cascade(cascadeMotorGroup);
 // Odometry settings
@@ -176,11 +172,11 @@ lemlib::ControllerSettings lateral_controller(12, // Best working value: 20
 											  0, // Best working value: 100
 											  0, // Best working value: 3
 											  0, // Best working value: 500
-											  0 // Best working value: 20
+											  20 // Best working value: 20
 );
 // Angular PID controller
 lemlib::ControllerSettings angular_controller(2.35, // Best working value: 2.35
-											  0.001, // Best working value: 0
+											  0, // Best working value: 0
 											  19.0, // Best working value: 19
 											  0,
 											  1,

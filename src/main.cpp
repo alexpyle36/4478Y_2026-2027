@@ -1,11 +1,4 @@
-#include "main.h" // IWYU pragma: keep
-#include "lemlib/api.hpp" // IWYU pragma: keep
-#include "autonroutes.hpp" // IWYU pragma: keep
-#include "distance.hpp" // IWYU pragma: keep
-#include "pid.hpp" // IWYU pragma: keep
-#include "drivercontrol.hpp"
-#include "devices.hpp" // IWYU pragma: keep
-#include "initialize.hpp"
+#include "devices.hpp"
 
 using namespace pros;
 
@@ -53,8 +46,8 @@ void competition_initialize() {
  * from where it left off.
  */
 void autonomous() {
-	//autonRoute(FullSkills);
-	PID_tuning(LATERAL, 24);
+	autonRoute(FullSkills);
+	//PID_tuning(LATERAL, 24);
 }
 
 /**

@@ -1,8 +1,4 @@
-#include "main.h" // IWYU pragma: keep
-#include "lemlib/api.hpp" // IWYU pragma: keep
-#include "drivercontrol.hpp"
 #include "devices.hpp"
-#include "pros/misc.h"
 
 using namespace pros;
 

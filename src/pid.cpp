@@ -1,10 +1,4 @@
-#include "lemlib/chassis/chassis.hpp"
-#include "main.h" // IWYU pragma: keep
-#include "lemlib/api.hpp" // IWYU pragma: keep
 #include "devices.hpp"
-#include "functions.hpp" // IWYU pragma: keep
-#include "pid.hpp"
-#include "initialize.hpp"
 
 using namespace pros;
 

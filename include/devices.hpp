@@ -2,6 +2,15 @@
 
 #include "main.h" // IWYU pragma: keep
 #include "lemlib/api.hpp" // IWYU pragma: keep
+#include "autonroutes.hpp" // IWYU pragma: keep
+#include "devices.hpp" // IWYU pragma: keep
+#include "distance.hpp" // IWYU pragma: keep
+#include "drivercontrol.hpp" // IWYU pragma: keep
+#include "ekf.hpp" // IWYU pragma: keep
+#include "functions.hpp" // IWYU pragma: keep
+#include "initialize.hpp" // IWYU pragma: keep
+#include "mcl.hpp" // IWYU pragma: keep
+#include "pid.hpp" // IWYU pragma: keep
 
 enum class Goal {
     ALLIANCE,
@@ -10,7 +19,7 @@ enum class Goal {
 };
 
 struct scoreParams {
-    int maxspeed = 200;
+    int maxspeed = -1;
     bool inHalfPins = false;
     Goal goalType = Goal::ALLIANCE;
 };
@@ -31,7 +40,7 @@ class Cascade {
 
         void score(double height, scoreParams params = {});
         
-        void setZeroPos(double inches = -4.5);
+        void setZeroPos(double inches = 0);
 
         void move(moveParams params = {});
 
@@ -43,9 +52,9 @@ class Cascade {
     private:
         pros::MotorGroup motors;
 
-        static int inchesToDegrees(double inches);
+        int inchesToDegrees(double inches);
 
-        static double degreesToInches(double deg);
+        double degreesToInches(double deg);
 
         static double perimeter;
 };

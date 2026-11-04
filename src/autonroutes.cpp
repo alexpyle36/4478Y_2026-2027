@@ -1,10 +1,4 @@
-#include "main.h" // IWYU pragma: keep
-#include "lemlib/api.hpp" // IWYU pragma: keep
-#include "autonroutes.hpp"
-#include "functions.hpp" // IWYU pragma: keep
 #include "devices.hpp"
-#include "initialize.hpp" // IWYU pragma: keep
-#include "pros/motors.h"
 
 using namespace pros;
 
@@ -68,30 +62,51 @@ void skillsAuton() {
 }
 
 void fullSkills() {
-	chassis.setPose(0, 9, 0);
-	cascade.score(20);
-	chassis.moveToPoint(48, 24, 3000, {.maxSpeed = 75});
+	chassis.setPose(-10, 9, 0);
+	cascade.score(13);
+	chassis.moveToPoint(-10, 24, 800);
+	chassis.turnToHeading(270, 500);
+	chassis.moveToPoint(-29.5, 24, 1400);
+	chassis.waitUntil(17);
+	cascade.score(6);
 	chassis.waitUntilDone();
-	cascade.score(10);
-	delay(1500);
 	claw.setClaw(Claw::OPEN);
-	delay(300);
-	chassis.moveToPoint(0, 24, 3000, {.forwards = false});
-	chassis.waitUntil(20);
+	delay(100);
+	chassis.moveToPoint(0, 24, 1200, {.forwards = false});
 	cascade.score(0);
+	chassis.turnToHeading(180, 500);
+	chassis.moveToPoint(0, 4, 850);
 	chassis.waitUntilDone();
-	chassis.moveToPose(0, 7, 180, 2000);
 	claw.setClaw(Claw::CLOSED);
-	delay(300);
-	chassis.moveToPoint(0, 24, 3000, {.forwards = false, .maxSpeed = 75});
+	chassis.setPose(chassis.getPose().x, 6, chassis.getPose().theta);
+	delay(200);
+	chassis.moveToPoint(0, 22, 800, {.forwards = false});
+	cascade.score(20);
+	chassis.turnToHeading(270, 500);
+	chassis.moveToPoint(-28.5, 22, 1400);
+	chassis.waitUntil(27);
+	cascade.score(12);
 	chassis.waitUntilDone();
-	cascade.score(30);
-	chassis.turnToPoint(48, 24, 1000);
-	chassis.moveToPoint(48, 24, 2000, {.maxSpeed = 75});
-	chassis.waitUntilDone();
-	cascade.score(15);
-	delay(1500);
 	claw.setClaw(Claw::OPEN);
+	delay(100);
+	chassis.moveToPoint(0, 22, 800, {.forwards = false});
+	cascade.score(0);
+	chassis.turnToHeading(180, 500);
+	chassis.moveToPoint(0, 4, 850);
+	chassis.waitUntilDone();
+	claw.setClaw(Claw::CLOSED);
+	chassis.setPose(chassis.getPose().x, 6, chassis.getPose().theta);
+	delay(200);
+	chassis.moveToPoint(0, 20, 1000, {.forwards = false});
+	cascade.score(40);
+	chassis.turnToHeading(270, 500);
+	chassis.moveToPoint(-28.5, 20, 1400);
+	chassis.waitUntil(27);
+	cascade.score(34);
+	chassis.waitUntilDone();
+	claw.setClaw(Claw::OPEN);
+	delay(100);
+	chassis.moveToPoint(-20, 20, 1000, {.forwards = false, .maxSpeed = 63.5});
 	/*chassis.moveToPoint(10, 74, 5000, {.maxSpeed = 60});
 	chassis.waitUntilDone();
 	cascade.score(10);

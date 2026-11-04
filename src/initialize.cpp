@@ -1,8 +1,3 @@
-#include "main.h" // IWYU pragma: keep
-#include "lemlib/api.hpp" // IWYU pragma: keep
-#include "distance.hpp"
-#include "drivercontrol.hpp"
-#include "functions.hpp"
 #include "devices.hpp"
 
 using namespace pros;
@@ -108,35 +103,41 @@ void rayCastingInitialize() {
 
 void mainDisp_fn() {
     int overheated = 0;
+    int lastOverheated = -1;
     float theta;
     while (true) {
         theta = chassis.getPose().theta;
         theta = wrap(theta, 0, 360);
         lcd::print(1, "Theta: %.2f", theta);
-        lcd::print(4, "e: %.2f", cascadeMotorGroup.get_target_position(0));
-        lcd::print(5, "e: %.2f", cascadeMotorGroup.get_target_position(1));
-        lcd::print(6, "e: %.2f", cascadeMotorGroup.get_target_position(2));
-        lcd::print(7, "e: %.2f", cascadeMotorGroup.get_target_position(3));
-        if ((cascadeMotorGroup.is_over_temp(0) == 1) || (cascadeMotorGroup.is_over_temp(1) == 1)) {
+        //master.print(2, 0, "e: %.2f", cascade.getHeight());
+        lcd::print(4, "e: %.2f", cascadeMotorGroup.get_position(0));
+        lcd::print(5, "e: %.2f", cascadeMotorGroup.get_position(1));
+        lcd::print(6, "e: %.2f", cascadeMotorGroup.get_position(2));
+        lcd::print(7, "e: %.2f", cascadeMotorGroup.get_position(3));
+        if (cascadeMotorGroup.is_over_temp(0) >= 54 || cascadeMotorGroup.is_over_temp(1) >= 54 || cascadeMotorGroup.is_over_temp(1) >= 54 || cascadeMotorGroup.is_over_temp(1) >= 54) {
             overheated += 1;
         }
-        if (left_mg.is_over_temp(0) == 1 || left_mg.is_over_temp(1) == 1 || right_mg.is_over_temp(0) == 1 || right_mg.is_over_temp(1) == 1) {
+        if (left_mg.get_temperature(0) >= 54 || left_mg.is_over_temp(1) >= 54 || right_mg.is_over_temp(0) >= 54 || right_mg.is_over_temp(1) >= 54) {
             overheated += 2;
         }
-        switch (overheated) {
-            case 0:
-                master.print(2, 0, "Heated: None");
-                break;
-            case 1:
-                master.print(2, 0, "Heated: Cascade");
-                break;
-            case 2:
-                master.print(2, 0, "Heated: Drive");
-                break;
-            case 3:
-                master.print(2, 0, "Heated: All");
-                break;
+        if (lastOverheated != overheated) {
+            master.clear_line(2);
+            switch (overheated) {
+                case 0:
+                    master.print(2, 0, "Heated: None");
+                    break;
+                case 1:
+                    master.print(2, 0, "Heated: Cascade");
+                    break;
+                case 2:
+                    master.print(2, 0, "Heated: Drive");
+                    break;
+                case 3:
+                    master.print(2, 0, "Heated: All");
+                    break;
+            }
         }
+        lastOverheated = overheated;
         delay(100);
     }
 }
@@ -184,7 +185,7 @@ void initialize_fn() {
     buttons.suspend();
     pidErrorDisp();
     chassis.calibrate(); // calibrate sensors
-    mainDisp.suspend();
+    mainDisp.resume();
     claw.setClaw(Claw::CLOSED);
     //rayCastingInitialize();
 }
