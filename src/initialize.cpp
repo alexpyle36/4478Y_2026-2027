@@ -119,7 +119,7 @@ void mainDisp_fn() {
         }
         if (left_mg.get_temperature(0) >= 54 || left_mg.is_over_temp(1) >= 50 || right_mg.is_over_temp(0) >= 50 || right_mg.is_over_temp(1) >= 50) {
             overheated += 2;
-        }   
+        }/*
         switch (overheated) {
             case 0:
                 master.print(2, 0, "Heated: None                         ");
@@ -133,7 +133,8 @@ void mainDisp_fn() {
             case 3:
                 master.print(2, 0, "Heated: All                          ");
                 break;
-        }
+        }*/
+        master.print(2, 0, "X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
         delay(100);
     }
 }
