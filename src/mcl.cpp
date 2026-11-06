@@ -1,5 +1,6 @@
 // all other includes in devices
 #include "devices.hpp" // IWYU pragma: keep
+#include "functions.hpp"
 #include <algorithm>
 #include <vector>
 #include <random>
@@ -29,21 +30,20 @@ std::vector<Particle> generator() {
     std::mt19937 randGen(pros::millis()); 
     std::uniform_real_distribution<double> randLoc(-72.0, 72.0);
     std::uniform_real_distribution<double> randTheta(0.0, 360.0);
-    std::uniform_real_distribution<double> randWeight(1.0, 100.0);
     std::vector<Particle> particle = spawner(500);
     for (int i = 0; i < particle.size(); i++) {
         particle[i].x = randLoc(randGen);
         particle[i].y = randLoc(randGen);
         particle[i].theta = randTheta(randGen);
-        particle[i].weight = randWeight(randGen);
     }
     return particle;
 }
 
-std::vector<Particle> teleport(std::vector<Particle> particle) {
+std::vector<Particle> teleport(std::vector<Particle> particle, lemlib::Pose ΔPose) {
     for (int i = 0; i < particle.size(); i++) {
-        particle[i].x = particle[i].x + 10.5;
-        particle[i].y = particle[i].y + 5.0;
+        particle[i].x = particle[i].x + ΔPose.x;
+        particle[i].y = particle[i].y + ΔPose.y;
+        particle[i].theta = wrap(particle[i].theta + ΔPose.theta, 0, 360);
     }
     return particle;
 }
@@ -65,6 +65,7 @@ std::vector<Particle> normalizer(std::vector<Particle> particle) {
     if (weightSum > 1.1) {
         for (int i = 0; i < particle.size(); i++) {
             particle[i].weight /= weightSum;
+            particle[i].weight = 1 - particle[i].weight;
         }
     }
     return particle;
@@ -85,10 +86,6 @@ std::vector<Particle> resample(std::vector<Particle> old_cloud) {
     return new_cloud;
 }
 
-lemlib::Pose mcl() {
-    std::vector<Particle> mcl_particles = generator();
-    mcl_particles = filter(mcl_particles);
-    mcl_particles = normalizer(mcl_particles);
-    particle_sort(mcl_particles);
-    mcl_particles = resample(mcl_particles);
+std::vector<Particle> weigh(std::vector<Particle> particle, lemlib::Pose pose) {
+    
 }
