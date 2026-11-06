@@ -98,5 +98,4 @@ std::vector<Particle> weigh(std::vector<Particle> particle, lemlib::Pose ΔPose)
 std::vector<Particle> mcl(std::vector<Particle> particle, lemlib::Pose ΔPose) {
     particle = normalizer(weigh(filter(teleport(particle, ΔPose)), ΔPose));
     particle_sort(particle);
-    particle_sort(normalizer(weigh(filter(teleport(particle, ΔPose)), ΔPose)));
 }
