@@ -185,4 +185,5 @@ void initialize_fn() {
     mainDisp.resume();
     claw.setClaw(Claw::CLOSED);
     //rayCastingInitialize();
+    //ekfStart(); // start the EKF
 }

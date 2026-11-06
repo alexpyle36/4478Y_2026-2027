@@ -1,7 +1,7 @@
 #pragma once
 
 #include "lemlib/pose.hpp"
-
+#include <cmath>
 #include <array>
 #include <cstddef>
 
@@ -14,12 +14,12 @@ public:
     void reset(lemlib::Pose pose, double positionVariance,
                double headingVariance);
 
-    // Heading is 0 along +x and increases counter-clockwise; angles use radians.
+    // Heading matches LemLib: radians internally, 0 = +y (up the field),
+    // increasing clockwise. Pose headings passed in/out are degrees.
     void predict(double forwardDistance, double turnRadians,
                  double positionProcessVariance,
                  double headingProcessVariance);
 
-    // Pose headings use degrees; heading variances use squared radians.
     void updateMclPose(lemlib::Pose measuredPose,
                        double positionMeasurementVariance,
                        double headingMeasurementVariance);
@@ -29,11 +29,20 @@ public:
 
     lemlib::Pose getPose() const;
 
+    // Debug getters
+    double getXStdDev() const { return std::sqrt(covariance[0][0]); }   // inches
+    double getYStdDev() const { return std::sqrt(covariance[1][1]); }   // inches
+    double getHeadingStdDev() const {                                   // degrees
+        return std::sqrt(covariance[2][2]) * 180.0 / M_PI;
+    }
+    double getLastInnovation(int i) const { return lastInnovation[i]; }
+
 private:
     using Matrix3 = std::array<std::array<double, 3>, 3>;
 
     std::array<double, 3> state{};
     Matrix3 covariance{};
+    std::array<double, 3> lastInnovation{};
 
     void updatePose(lemlib::Pose measuredPose,
                     double positionMeasurementVariance,
@@ -41,5 +50,8 @@ private:
     void updateScalarMeasurement(std::size_t stateIndex, double measurement,
                                  double variance);
 };
+
+extern Ekf poseEkf;
+void ekfStart();
 
 void ekf();
