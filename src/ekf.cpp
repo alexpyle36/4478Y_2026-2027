@@ -47,4 +47,4 @@ void Ekf::predict(double forwardDistance, double turnRadians, double positionPro
            }
        }
    }
-
+}

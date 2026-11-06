@@ -2,6 +2,7 @@
 #include "devices.hpp" // IWYU pragma: keep
 #include "functions.hpp"
 #include <algorithm>
+#include <cmath>
 #include <vector>
 #include <random>
 
@@ -86,6 +87,16 @@ std::vector<Particle> resample(std::vector<Particle> old_cloud) {
     return new_cloud;
 }
 
-std::vector<Particle> weigh(std::vector<Particle> particle, lemlib::Pose pose) {
-    
+std::vector<Particle> weigh(std::vector<Particle> particle, lemlib::Pose ΔPose) {
+    double linError = std::sqrt(std::pow(ΔPose.x, 2) + std::pow(ΔPose.y, 2));
+    for (int i = 0; i < particle.size(); i++) {
+        particle[i].weight = (linError * 2.0) * ΔPose.theta;
+    }
+    return particle;
+}
+
+std::vector<Particle> mcl(std::vector<Particle> particle, lemlib::Pose ΔPose) {
+    particle = normalizer(weigh(filter(teleport(particle, ΔPose)), ΔPose));
+    particle_sort(particle);
+    particle_sort(normalizer(weigh(filter(teleport(particle, ΔPose)), ΔPose)));
 }
