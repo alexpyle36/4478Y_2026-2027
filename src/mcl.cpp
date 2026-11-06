@@ -1,11 +1,19 @@
 // all other includes in devices
 #include "devices.hpp" // IWYU pragma: keep
+#include "lemlib/pose.hpp"
+#include <vector>
 
 struct Particle{
     double x;
     double y;
     double theta;
     double weight;
+};
+
+struct deltaPose{
+    double x;
+    double y;
+    double theta;
 };
 
 std::vector<Particle> spawner(int N) {
@@ -16,7 +24,7 @@ std::vector<Particle> spawner(int N) {
         particle[i].x = 0.0;
         particle[i].y = 0.0;
         particle[i].theta = 0.0;
-        particle[i].weight = 0.0;
+        particle[i].weight = 0.0002;
     }
     if (particle.size() < particle.capacity()) lcd::print(1, "Failure");
     return particle;
@@ -35,11 +43,11 @@ std::vector<Particle> generator() {
     return particle;
 }
 
-std::vector<Particle> teleport(std::vector<Particle> particle, lemlib::Pose ΔPose) {
+std::vector<Particle> teleport(std::vector<Particle> particle, std::vector<deltaPose> ΔPose) {
     for (int i = 0; i < particle.size(); i++) {
-        particle[i].x = particle[i].x + ΔPose.x;
-        particle[i].y = particle[i].y + ΔPose.y;
-        particle[i].theta = wrap(particle[i].theta + ΔPose.theta, 0, 360);
+        particle[i].x = particle[i].x + ΔPose[i].x;
+        particle[i].y = particle[i].y + ΔPose[i].y;
+        particle[i].theta = wrap(particle[i].theta + ΔPose[i].theta, 0, 360);
     }
     return particle;
 }
@@ -82,15 +90,26 @@ std::vector<Particle> resample(std::vector<Particle> old_cloud) {
     return new_cloud;
 }
 
-std::vector<Particle> weigh(std::vector<Particle> particle, lemlib::Pose ΔPose) {
-    double linError = std::sqrt(std::pow(ΔPose.x, 2) + std::pow(ΔPose.y, 2));
+std::vector<deltaPose> poseError(std::vector<Particle> particle, lemlib::Pose raycastingPose) {
+    std::vector<deltaPose> ΔPose;
     for (int i = 0; i < particle.size(); i++) {
-        particle[i].weight = (linError * 2.0) * ΔPose.theta;
+        ΔPose[i].x = raycastingPose.x -  particle[i].x;
+        ΔPose[i].y = raycastingPose.y -  particle[i].y;
+        ΔPose[i].theta = raycastingPose.theta -  particle[i].theta;
+    }
+    return ΔPose;
+}
+
+std::vector<Particle> weigh(std::vector<Particle> particle, std::vector<deltaPose> ΔPose) {
+    for (int i = 0; i < particle.size(); i++) {
+        double linError = std::sqrt(std::pow(ΔPose[i].x, 2) + std::pow(ΔPose[i].y, 2));
+        particle[i].weight = (linError * 2.0) * ΔPose[i].theta;
     }
     return particle;
 }
 
-std::vector<Particle> mcl(std::vector<Particle> particle, lemlib::Pose ΔPose) {
+std::vector<Particle> mcl(std::vector<Particle> particle, lemlib::Pose raycastingPose) {
+    std::vector<deltaPose> ΔPose = poseError(particle, raycastingPose);
     particle = normalizer(weigh(filter(teleport(particle, ΔPose)), ΔPose));
     particle_sort(particle);
     return particle;
