@@ -30,7 +30,7 @@ void Ekf::predict(double forwardDistance, double turnRadians, double positionPro
    state[0] += forwardDistance * cosHeading;
    state[1] += forwardDistance * sinHeading;
    state[2] = wrapRadians(state[2] + turnRadians);
-
+}
 
    const Matrix3 jacobian = {{{1.0, 0.0, -forwardDistance * sinHeading},
                               {0.0, 1.0, forwardDistance * cosHeading},
