@@ -36,8 +36,8 @@ void Ekf::predict(double forwardDistance, double turnRadians,
    const double cosHeading = std::cos(midpointHeading);
 
 
-   state[0] += forwardDistance * cosHeading;
-   state[1] += forwardDistance * sinHeading;
+   state[0] += forwardDistance * sinHeading;
+   state[1] += forwardDistance * cosHeading;
    state[2] = wrapRadians(state[2] + turnRadians);
 
 
