@@ -1,5 +1,8 @@
 #pragma once
 
+// Hardware declarations for the robot's core subsystems.
+// These objects are used by drive code, autonomous routines, sensing, and
+// feedback/debug tasks throughout the project.
 #include "main.h" // IWYU pragma: keep
 #include "lemlib/api.hpp" // IWYU pragma: keep
 #include "autonroutes.hpp" // IWYU pragma: keep

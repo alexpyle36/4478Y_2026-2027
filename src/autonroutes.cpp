@@ -1,8 +1,18 @@
+// TEAM: Autonomous playbook for the robot.
+// These routines define the robot's match and skills strategies. They describe
+// the sequence of actions the robot performs without driver input to score points.
+// TECH: This file chains movement calls, lift actions, and claw state changes to
+// execute a scripted autonomous plan.
 #include "autonroutes.hpp"
 #include "devices.hpp"
 
 using namespace pros;
 
+// Executes the standard 3-pin match autonomous routine.
+// The robot scores the alliance goal, moves to a pickup position, grabs a
+// matchload, and then returns to score again on the same side of the field.
+// This is the simplest repeatable route and is the baseline for testing drive
+// and scoring reliability.
 void three_pin_match_auto(autonside side = right) {
 	if (side == right) {
 		// Alliance goal pin 1
@@ -112,6 +122,11 @@ void three_pin_match_auto(autonside side = right) {
  * 
  * @brief 70 points total.
  */
+// Runs the long-form skills autonomous.
+// It builds on the match routine by continuing to score more goals and then
+// driving to a middle objective for the final high-value pickup.
+// This is the full-field skills route: longer, more aggressive, and more likely
+// to reveal motion or scoring inconsistencies.
 void seven_pin_skills_auto() {
 	// Alliance goal pins 1-3 & Matchloader pins 1-2
 	three_pin_match_auto();
@@ -154,11 +169,19 @@ void seven_pin_skills_auto() {
 	delay(100);
 }
 
-// AWP auton route - Not finished or tested
+// Placeholder autonomous route for an AWP-style strategy.
+// This is intentionally incomplete and should be implemented once the field
+// approach and scoring sequence are validated. It exists as a named strategy
+// hook so we can add it later without changing the main dispatch logic.
 void AWPAuton() {
     
 }
 
+// Dispatches the selected autonomous routine based on the route enum.
+// This keeps the rest of the robot code simple and allows the same autonomous
+// entry point to handle multiple strategies. In team terms: one function picks
+// the play, and the rest of the code does not need to know which autonomous was
+// chosen.
 void autonRoute(autonroute route, autonside side) {
 	switch (route) {
 		case skills_seven_pin:

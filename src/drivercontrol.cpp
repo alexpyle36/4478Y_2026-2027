@@ -1,7 +1,16 @@
+// TEAM: Teleop and manual control layer.
+// This file translates driver input into robot commands such as drivetrain motion,
+// claw toggles, and lift movement. It is the human-to-robot interface.
+// TECH: Controller inputs are read here and converted into tank-drive and motor
+// control calls in a periodic loop.
 #include "devices.hpp"
 
 using namespace pros;
 
+// Reads the controller buttons and performs the robot's operator actions.
+// This loop is the main bridge between the gamepad and the subsystem logic.
+// It decides when to open/close the claw, move the cascade lift, and hold the
+// mechanism in place when no button is being pressed.
 void buttons_fn() {
 	// State for button effects (1 = Alliance, 2 = Neutral, 3 = Center)
 	// Goal GoalType = Goal::ALLIANCE;
@@ -38,9 +47,16 @@ void buttons_fn() {
 	}
 }
 
-// Task for handling the controller butons
+// Task for handling the controller buttons.
+// The 'buttons' task runs in the background so driver actions are always
+// monitored while the main loop is focused on drive motion. This keeps the
+// controls responsive without blocking the drivetrain loop.
 Task buttons(buttons_fn);
 
+// Converts the left and right stick values into tank-drive movement.
+// This is the standard teleop drive style used on a two-side drivetrain.
+// The driver gives left/right commands, and the robot mirrors that into wheel
+// velocity commands.
 void joysticks() {
 	// Left y axis controler position
 	int leftY = master.get_analog(E_CONTROLLER_ANALOG_LEFT_Y);

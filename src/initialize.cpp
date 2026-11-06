@@ -1,7 +1,16 @@
+// TEAM: Startup and debug dashboard.
+// This file prepares the robot for use and starts the live telemetry that helps
+// operators and programmers monitor the robot during testing.
+// TECH: It includes sensor calibration, task startup, and LCD/console output for
+// debugging motion, temperature, and pose-related behavior.
 #include "devices.hpp"
 
 using namespace pros;
 
+// Uses the distance sensors to estimate the robot's starting pose from the field
+// perimeter. This is a one-time calibration step that tries to reduce startup
+// localization drift. In other words, it gives the robot a better initial
+// heading and position before the autonomous routine begins.
 void rayCastingInitialize() {
         // Variables
 
@@ -101,6 +110,11 @@ void rayCastingInitialize() {
     chassis.setPose(distPose);
 }
 
+// Prints live robot telemetry to the LCD display.
+// This is mainly used during testing and debugging so the operator can see
+// orientation, drivetrain motion, and motor health without a laptop.
+// It acts like a compact dashboard for the robot while a match or test is
+// running.
 void mainDisp_fn() {
     int overheated = 0;
     int lastOverheated = -1;
@@ -142,6 +156,11 @@ void mainDisp_fn() {
 double expectedHeading = 0;
 double expectedDistance = 0;
 
+// Debug output for tracking position/heading error during tuning.
+// This is useful when verifying that the motor controllers are moving the robot
+// toward the expected target and not drifting off course. During testing, this
+// is the quickest way to see whether the robot is tracking the desired target or
+// correcting in the wrong direction.
 void pidErrorDisp_fn() {
     while (true) {
         if (expectedHeading != 0) master.print(2, 0, "Theta Error: %.2f", chassis.getPose().theta - expectedHeading);
@@ -177,6 +196,10 @@ void pidErrorDisp() {
     }
 }
 
+// Performs the robot's startup setup sequence.
+// It initializes the display, pauses non-essential tasks, calibrates the chassis,
+// and starts the main telemetry loop before enabling competition behaviors.
+// This is the routine that turns a fresh robot into a test-ready robot.
 void initialize_fn() {
     lcd::initialize();
     buttons.suspend();

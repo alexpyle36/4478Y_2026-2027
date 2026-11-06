@@ -1,5 +1,8 @@
 #pragma once
 
+// Extended Kalman filter state used to smooth odometry and sensor data.
+// The filter keeps an estimate of x, y, and heading with a covariance matrix
+// that reflects our confidence in the current pose.
 #include "lemlib/pose.hpp"
 #include <cmath>
 #include <array>

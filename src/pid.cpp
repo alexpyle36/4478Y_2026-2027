@@ -1,7 +1,16 @@
+// TEAM: Drive tuning and PID testing.
+// These routines help tune the chassis so it moves smoothly and responds well to
+// target commands before a match.
+// TECH: This file executes lateral and angular movement tests to evaluate PID
+// behavior and diagnose over/under-correction in drivetrain control.
 #include "devices.hpp"
 
 using namespace pros;
 
+// Runs a short movement test for a selected PID axis.
+// This helps identify whether the robot is under- or over-correcting in a given
+// direction or turn profile. It is a compact tuning procedure that gives useful
+// feedback without requiring a full debugging setup.
 void PID_tuning(PID type, double expected) {
 	chassis.setPose(0, 0, 0);
 	switch (type) {

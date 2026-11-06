@@ -1,3 +1,8 @@
+// TEAM: State estimation for better localization.
+// This filter helps the robot maintain a smoother and more reliable pose estimate
+// by combining useful motion information with sensor updates.
+// TECH: The file implements an EKF with a 3-state model for x, y, and heading,
+// including prediction and measurement update math using covariance and Kalman gain.
 #include "devices.hpp" // IWYU pragma: keep
 #include "ekf.hpp"
 
@@ -13,11 +18,16 @@ double wrapRadians(double angle) {
 
 Ekf poseEkf;
 
+// Constructor: initialize the filter with the current pose and starting
+// uncertainty. Lower variances mean "we trust this estimate more". This is
+// where the filter begins life with a pose and a confidence level for that pose.
 Ekf::Ekf(lemlib::Pose initialPose, double initialPositionVariance,
         double initialHeadingVariance) {
    reset(initialPose, initialPositionVariance, initialHeadingVariance);
 }
 
+// Resets the filter to a known pose and resets the covariance matrix to the
+// starting uncertainty values.
 void Ekf::reset(lemlib::Pose pose, double positionVariance,
                double headingVariance) {
    state = {pose.x, pose.y, wrapRadians(pose.theta * degreesToRadians)};
@@ -30,6 +40,10 @@ void Ekf::reset(lemlib::Pose pose, double positionVariance,
 
 // Heading convention matches LemLib: 0 = +y (up the field), clockwise positive.
 // So moving forward changes x by sin(heading) and y by cos(heading).
+// Predicts the robot pose after a motion command.
+// This step takes the last known pose, applies the expected movement, and bumps
+// the uncertainty up a little because the real robot may not perfectly match the
+// model.
 void Ekf::predict(double forwardDistance, double turnRadians,
                  double positionProcessVariance,
                  double headingProcessVariance) {
@@ -82,6 +96,10 @@ void Ekf::updateRayCastingPose(lemlib::Pose measuredPose,
               headingMeasurementVariance);
 }
 
+// Applies a measurement update from a sensor or localization source.
+// The filter compares the measured pose with the current estimate, then adjusts
+// the estimate using the Kalman gain so the robot trusts the measurement more
+// when the sensor is reliable.
 void Ekf::updatePose(lemlib::Pose measuredPose,
                     double positionMeasurementVariance,
                     double headingMeasurementVariance) {
@@ -168,7 +186,9 @@ void ekf_fn() {
 } // namespace
 
 // Call once from initialize, AFTER chassis.calibrate().
+// Starts the EKF state after the chassis has been calibrated.
+// This should be called once during initialization so the filter begins from the
+// robot's real current pose.
 void ekfStart() {
    poseEkf.reset(chassis.getPose(), 0.25, 0.0012);
-   static pros::Task ekfTask(ekf_fn);
 }

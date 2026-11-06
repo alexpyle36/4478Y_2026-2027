@@ -1,3 +1,8 @@
+// TEAM: Robot hardware wiring and subsystem setup.
+// This file defines the physical devices that the robot uses: drivetrain, lift,
+// claw, controller, and sensors. It is the robot's wiring diagram in software.
+// TECH: Motor groups, sensor objects, and chassis configuration are created here
+// and exposed as global subsystem instances for the rest of the project.
 #include "devices.hpp"
 
 using namespace pros;
@@ -47,6 +52,11 @@ double Cascade::degreesToInches(double deg) {
 	return (deg * perimeter) / 360;
 }
 
+// Raises or lowers the cascade to a target scoring height.
+// This is the key lift-control function: it takes a field-friendly height and
+// converts it into the exact motor movement needed for the mechanism. It also
+// supports scoring offsets used when the robot must line up with pins or goal
+// geometry.
 void Cascade::score(double height, scoreParams params) {// One half pin/cup is 3.25 inches
 	if (params.inHalfPins) {
 		height *= 3.25;
@@ -61,10 +71,15 @@ void Cascade::score(double height, scoreParams params) {// One half pin/cup is 3
 	motors.move_absolute(inchesToDegrees(height), maxSpeed);
 }	
 
+// Resets the lift's measured zero position so future heights are referenced from
+// a known starting point.
 void Cascade::setZeroPos(double inches) {
 	motors.set_zero_position_all(inchesToDegrees(inches));
 }
 
+// Drives the lift in a direction until told to stop.
+// This is used for manual control, while the score() method is for target-based
+// scoring moves.
 void Cascade::move(moveParams params) {
 	const int maxSpeed = maxMotorSpeed();
 	const int speed = params.maxspeed == -1
@@ -73,6 +88,8 @@ void Cascade::move(moveParams params) {
 	motors.move_velocity(params.up ? speed : -speed);
 }
 
+// Holds the lift in place instead of letting it coast.
+// This makes the lift feel much more controlled during operator input.
 void Cascade::brake(/*brakeParams params*/) {
 	motors.set_brake_mode_all(E_MOTOR_BRAKE_HOLD);
 	motors.brake();
@@ -115,6 +132,9 @@ double Cascade::getHeight() {
 
 Claw::Claw(adi::DigitalOut& pnuematic) : piston(pnuematic) {}
 
+// Updates the pneumatic claw state and stores the new state internally.
+// This makes it easy for the rest of the code to toggle the claw without
+// re-reading the physical valve directly.
 void Claw::setClaw(clawState state) {
 	currentClawState = state;
 	piston.set_value(state);

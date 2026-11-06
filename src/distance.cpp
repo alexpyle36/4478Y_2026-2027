@@ -1,3 +1,8 @@
+// TEAM: Distance sensing and object search behavior.
+// These routines let the robot detect nearby objects and use range sensor data to
+// estimate position or confirm a target is present before a motion decision.
+// TECH: This file reads the front/right/back/left distance sensors and performs
+// simple geometric checks and pose updates based on sensor measurements.
 #include "devices.hpp" 
 #include "lemlib/pose.hpp"
 
@@ -6,6 +11,10 @@ using namespace pros;
 bool objectDetected = false;
 Dist dir;
 
+// Polls the selected distance sensor until the robot sees an object in range.
+// This effectively turns the sensor into a simple detection trigger for turning
+// and field-feature alignment routines. It is a basic object-search loop used
+// before aiming a motion toward a target.
 void findObject_fn() {
 	while (true) {
 		if (dir == Dist::FRONT) {
@@ -54,6 +63,11 @@ void findObject_fn() {
 
 Task findObject(findObject_fn);
 
+// Rotates the robot through a small window around the target heading while
+// checking for an object. This is useful for a sensor sweep that narrows down an
+// object's direction before moving toward it.
+// In practical terms, this is a "scan then commit" behavior: turn a bit,
+// look for the object, and only continue once the robot has a reliable estimate.
 void turnToFind(float aproxTheta, Dist side) {
 	dir = side;
 	findObject.resume();
@@ -65,6 +79,11 @@ void turnToFind(float aproxTheta, Dist side) {
 	objectDetected = false;
 }
 
+// Estimates the robot's pose using the distance sensors and current chassis
+// state. This function tries to reject bad readings by checking whether the
+// calculated position is close enough to the current estimate.
+// This is a sanity check layer: if the sensor-based pose would drift wildly from
+// the current one, we ignore it rather than corrupting the robot's state.
 lemlib::Pose rayCasting(lemlib::Pose distPose) {
     // Variables
 

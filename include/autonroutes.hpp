@@ -1,5 +1,8 @@
 #pragma once
 
+// Autonomous route metadata used by the robot's high-level competition logic.
+// These enums let the robot switch between different driver routines and
+// starting sides without duplicating code in multiple places.
 enum autonroute {
     match_three_pin = 1,
     skills_seven_pin = 2,
@@ -11,4 +14,5 @@ enum autonside {
     right = 2
 };
 
+// Dispatches to the selected autonomous routine for the chosen alliance side.
 void autonRoute(autonroute route, autonside side = right);
