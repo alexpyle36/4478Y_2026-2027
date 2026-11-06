@@ -11,6 +11,12 @@
 #include "initialize.hpp" // IWYU pragma: keep
 #include "mcl.hpp" // IWYU pragma: keep
 #include "pid.hpp" // IWYU pragma: keep
+#include <algorithm> // IWYU pragma: keep
+#include <cmath> // IWYU pragma: keep
+#include <vector> // IWYU pragma: keep
+#include <random> // IWYU pragma: keep
+#include <array> // IWYU pragma: keep
+#include <cstddef> // IWYU pragma: keep
 
 enum class Goal {
     ALLIANCE,
