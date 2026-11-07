@@ -45,6 +45,7 @@ void three_pin_match_auto(autonside side = right) {
 		chassis.waitUntilDone();
 		claw.setClaw(Claw::OPEN);
 		delay(100);
+		// Matchloader pin 2
 		chassis.moveToPoint(0, 22, 800, {.forwards = false});
 		cascade.score(0);
 		chassis.turnToHeading(180, 500);
