@@ -6,24 +6,9 @@
 // weight update step, and filtering logic for valid positions.
 #include "devices.hpp" // IWYU pragma: keep
 #include "lemlib/pose.hpp"
+#include "lemlib/util.hpp"
+#include <random>
 #include <vector>
-
-// A single hypothesis for the robot's pose in the field.
-// Each particle stores a possible x/y/heading plus its confidence weight.
-struct Particle{
-    double x;
-    double y;
-    double theta;
-    double weight;
-};
-
-// The relative motion between the robot's current estimate and each particle.
-// This is used to update the particle cloud when odometry changes.
-struct deltaPose{
-    double x;
-    double y;
-    double theta;
-};
 
 // Create an initial particle cloud of size N.
 // The robot starts at the origin with a very small weight so it can be updated later.
@@ -58,11 +43,15 @@ std::vector<Particle> generator() {
 
 // Apply a pose delta to every particle so the cloud tracks robot motion.
 // This is the prediction step of the particle filter.
-std::vector<Particle> teleport(std::vector<Particle> particle, std::vector<deltaPose> ΔPose) {
+std::vector<Particle> teleport(std::vector<Particle> particle, deltaPose ΔPose) {
+    std::mt19937 randGen(pros::millis()); 
+    std::normal_distribution<double> linNoise(0.0, 0.15);
+    std::normal_distribution<double> thetaNoise(0.0, 0.4);
     for (int i = 0; i < particle.size(); i++) {
-        particle[i].x = particle[i].x + ΔPose[i].x;
-        particle[i].y = particle[i].y + ΔPose[i].y;
-        particle[i].theta = wrap(particle[i].theta + ΔPose[i].theta, 0, 360);
+        particle[i].x = particle[i].x + ΔPose.x + linNoise(randGen);
+        particle[i].y = particle[i].y + ΔPose.y + linNoise(randGen);
+        double theta = particle[i].theta + ΔPose.theta + thetaNoise(randGen);
+        particle[i].theta = wrap(theta, 0, 360);
     }
     return particle;
 }
@@ -73,8 +62,11 @@ std::vector<Particle> filter(std::vector<Particle> particle) {
     std::vector<Particle> valid_particle;
     valid_particle.reserve(particle.size());
     for (int i = 0; i < particle.size(); i++) {
-        if (particle[i].x < 72.0 && particle[i].x > -72.0 && particle[i].y < 72.0 && particle[i].y > -72.0) valid_particle.emplace_back(particle[i]);
+        if (particle[i].x < 72.0 && particle[i].x > -72.0 && particle[i].y < 72.0 && particle[i].y > -72.0) {
+            valid_particle.emplace_back(particle[i]);
+        }
     }
+    if (valid_particle.empty()) return generator(); // Respawn cloud across the field if completely lost
     return valid_particle;
 }
 
@@ -85,10 +77,9 @@ std::vector<Particle> normalizer(std::vector<Particle> particle) {
     for (int i = 0; i < particle.size(); i++) {
         weightSum += particle[i].weight;
     }
-    if (weightSum > 1.1) {
+    if (weightSum > 0.0001) {
         for (int i = 0; i < particle.size(); i++) {
             particle[i].weight /= weightSum;
-            particle[i].weight = 1 - particle[i].weight;
         }
     }
     return particle;
@@ -105,34 +96,67 @@ void particle_sort(std::vector<Particle>& particle) {
 // Simple placeholder resampling routine.
 // Right now it copies the strongest particle into a new cloud of fixed size.
 std::vector<Particle> resample(std::vector<Particle> old_cloud) {
+    std::mt19937 randGen(pros::millis());
+    std::uniform_real_distribution<double> weightWheel(0.0, 1.0);
     std::vector<Particle> new_cloud;
     new_cloud.reserve(500);
     for (int i = 0; i < 500; i++) {
-        new_cloud.emplace_back(old_cloud[0]);
+        double wheel = weightWheel(randGen);
+        int selectedParticle = 0;
+        for (int j = 0; j < old_cloud.size(); j++) {
+            if (wheel >= old_cloud[j].weight || j == old_cloud.size() - 1) {
+                selectedParticle = j;
+                break;
+            }
+        }
+        new_cloud.emplace_back(old_cloud[selectedParticle]);
     }
     return new_cloud;
 }
 
 // Compute the pose error between the measured robot pose and each particle.
 // The result is a vector of relative offsets for x, y, and theta.
-std::vector<deltaPose> poseError(std::vector<Particle> particle, lemlib::Pose raycastingPose) {
-    std::vector<deltaPose> ΔPose;
-    for (int i = 0; i < particle.size(); i++) {
-        ΔPose[i].x = raycastingPose.x -  particle[i].x;
-        ΔPose[i].y = raycastingPose.y -  particle[i].y;
-        ΔPose[i].theta = raycastingPose.theta -  particle[i].theta;
-    }
+deltaPose poseError(lemlib::Pose raycastingPose, lemlib::Pose lastRaycastingPose) {
+    deltaPose ΔPose;
+    ΔPose.x = raycastingPose.x - lastRaycastingPose.x;
+    ΔPose.y = raycastingPose.y - lastRaycastingPose.y;
+    ΔPose.theta = lemlib::angleError(raycastingPose.theta, lastRaycastingPose.theta);
     return ΔPose;
 }
 
 // Recalculate each particle's weight based on how far it is from the robot's measured pose.
 // Larger linear error and heading error change the confidence score.
-std::vector<Particle> weigh(std::vector<Particle> particle, std::vector<deltaPose> ΔPose) {
+std::vector<Particle> weigh(std::vector<Particle> particle, lemlib::Pose raycastingPose) {
     for (int i = 0; i < particle.size(); i++) {
-        double linError = std::sqrt(std::pow(ΔPose[i].x, 2) + std::pow(ΔPose[i].y, 2));
-        particle[i].weight = (linError * 2.0) * ΔPose[i].theta;
+        double linError = std::sqrt(std::pow(raycastingPose.x - particle[i].x, 2) + std::pow(raycastingPose.y - particle[i].y, 2));
+        double linprob = std::exp(-std::pow(linError, 2) / (2.0 * pow(2.0, 2)));
+        double thetaprob = std::exp(-std::pow(lemlib::angleError(raycastingPose.theta, particle[i].theta), 2) / (2.0 * pow(8.0, 2)));
+        particle[i].weight = linprob * thetaprob;
     }
     return particle;
+}
+
+lemlib::Pose estimatePose(const std::vector<Particle>& particle) {
+    float x = 0.0;
+    float y = 0.0;
+    float totalSin = 0.0;
+    float totalCos = 0.0;
+    float totalWeight = 0.0;
+    for (int i = 0; i < particle.size(); i++) {
+        x += particle[i].x * particle[i].weight;
+        y += particle[i].y * particle[i].weight;
+        double rad = particle[i].theta * (M_PI / 180.0);
+        totalSin += std::sin(rad) * particle[i].weight;
+        totalCos += std::cos(rad) * particle[i].weight;
+        totalWeight += particle[i].weight;
+    }
+    float finalRad = std::atan2(totalSin, totalCos);
+    float finalTheta = finalRad * (180.0 / M_PI);
+    if (finalTheta < 0.0) finalTheta += 360.0;
+    if (totalWeight == 0.0) {
+        return {x, y, finalTheta};
+    }
+    return {(x / totalWeight), (y / totalWeight), finalTheta};
 }
 
 // Full Monte Carlo localization update pipeline.
@@ -141,9 +165,15 @@ std::vector<Particle> weigh(std::vector<Particle> particle, std::vector<deltaPos
 // 3. Drop impossible particles.
 // 4. Re-weight them relative to the measurement.
 // 5. Sort by confidence for the next cycle.
-std::vector<Particle> mcl(std::vector<Particle> particle, lemlib::Pose raycastingPose) {
-    std::vector<deltaPose> ΔPose = poseError(particle, raycastingPose);
-    particle = normalizer(weigh(filter(teleport(particle, ΔPose)), ΔPose));
+lemlib::Pose mcl(std::vector<Particle>& particle, lemlib::Pose raycastingPose, lemlib::Pose lastRaycastingPose) {
+    deltaPose ΔPose = poseError(raycastingPose, lastRaycastingPose);
+    particle = teleport(particle, ΔPose);
+    particle = filter(particle);
+    particle = weigh(particle, raycastingPose);
+    particle = normalizer(particle);
     particle_sort(particle);
-    return particle;
+    particle = resample(particle);
+    particle = normalizer(weigh(particle, raycastingPose));
+    particle_sort(particle);
+    return estimatePose(particle);
 }

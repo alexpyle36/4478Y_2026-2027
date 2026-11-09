@@ -12,7 +12,7 @@ constexpr double radiansToDegrees = 180.0 / M_PI;
 
 // Wraps an angle in radians to (-pi, pi].
 double wrapRadians(double angle) {
-   return std::remainder(angle, 2.0 * M_PI);
+   return wrap(angle, 0.0, 2.0 * M_PI);
 }
 } // namespace
 
@@ -83,15 +83,15 @@ void Ekf::predict(double forwardDistance, double turnRadians,
 }
 
 void Ekf::updateMclPose(lemlib::Pose measuredPose,
-                       double positionMeasurementVariance,
-                       double headingMeasurementVariance) {
+                        double positionMeasurementVariance,
+                        double headingMeasurementVariance) {
    updatePose(measuredPose, positionMeasurementVariance,
               headingMeasurementVariance);
 }
 
 void Ekf::updateRayCastingPose(lemlib::Pose measuredPose,
-                              double positionMeasurementVariance,
-                              double headingMeasurementVariance) {
+                               double positionMeasurementVariance,
+                               double headingMeasurementVariance) {
    updatePose(measuredPose, positionMeasurementVariance,
               headingMeasurementVariance);
 }
@@ -101,8 +101,8 @@ void Ekf::updateRayCastingPose(lemlib::Pose measuredPose,
 // the estimate using the Kalman gain so the robot trusts the measurement more
 // when the sensor is reliable.
 void Ekf::updatePose(lemlib::Pose measuredPose,
-                    double positionMeasurementVariance,
-                    double headingMeasurementVariance) {
+                     double positionMeasurementVariance,
+                     double headingMeasurementVariance) {
    updateScalarMeasurement(0, measuredPose.x, positionMeasurementVariance);
    updateScalarMeasurement(1, measuredPose.y, positionMeasurementVariance);
    updateScalarMeasurement(2, measuredPose.theta * degreesToRadians,
@@ -164,7 +164,7 @@ void ekf_fn() {
        lemlib::Pose now = chassis.getPose();
 
        // Turn since last tick (degrees, wrapped so 359 -> 1 counts as +2).
-       const double turnDegrees = std::remainder(now.theta - last.theta, 360.0);
+       const double turnDegrees = wrap(now.theta - last.theta, 0.0, 360.0);
        const double midHeadingRadians =
            (last.theta + turnDegrees / 2.0) * degreesToRadians;
 
