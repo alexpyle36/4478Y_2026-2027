@@ -4,6 +4,7 @@
 // TECH: Motor groups, sensor objects, and chassis configuration are created here
 // and exposed as global subsystem instances for the rest of the project.
 #include "devices.hpp"
+#include "lemlib/chassis/trackingWheel.hpp"
 
 using namespace pros;
 
@@ -147,14 +148,22 @@ Distance right_sensor(14);
 Distance back_sensor(16);
 // Left distance sensor
 Distance left_sensor(17);
+// Vertical rotation sensor
+Rotation vertical_sensor(18);
+// Horizontal rotation sensor
+Rotation horizontal_sensor(19);
 // Cascade motor group
 MotorGroup cascadeMotorGroup({1, -2, 9, -10}, MotorGearset::green);
 // Cascade object for controlling the cascade lift
 Cascade cascade(cascadeMotorGroup);
+// Vertical tracking wheel
+lemlib::TrackingWheel vertical_tracking_wheel(&vertical_sensor, lemlib::Omniwheel::NEW_2, 15);
+// Horizontal tracking wheel
+lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_sensor, lemlib::Omniwheel::NEW_2, 0.5);
 // Odometry settings
-	lemlib::OdomSensors odomSensors(nullptr,
+lemlib::OdomSensors odomSensors(&vertical_tracking_wheel,
 								nullptr,
-								nullptr,
+								&horizontal_tracking_wheel,
 								nullptr,
 								&imu
 );

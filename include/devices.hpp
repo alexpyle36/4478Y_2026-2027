@@ -13,6 +13,7 @@
 #include "functions.hpp" // IWYU pragma: keep
 #include "initialize.hpp" // IWYU pragma: keep
 #include "mcl.hpp" // IWYU pragma: keep
+#include "more.hpp" // IWYU pragma: keep
 #include "pid.hpp" // IWYU pragma: keep
 #include <algorithm> // IWYU pragma: keep
 #include <cmath> // IWYU pragma: keep
@@ -83,9 +84,6 @@ class Claw{
 };
 
 extern pros::Controller master;
-extern pros::MotorGroup left_mg;
-extern pros::MotorGroup right_mg;
-extern pros::MotorGroup cascadeMotorGroup;
 extern Cascade cascade;
 extern Claw claw;
 extern pros::Distance front_sensor;
