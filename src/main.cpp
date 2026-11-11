@@ -4,8 +4,7 @@
 // full codebase.
 // TECH: PROS calls these functions during each competition phase and routes the
 // robot into the relevant subsystem logic.
-#include "autonroutes.hpp"
-#include "devices.hpp"
+#include "devices.hpp" // IWYU pragma: keep
 
 using namespace pros;
 
@@ -67,6 +66,7 @@ void competition_initialize() {
  * place where the strategy routine is picked and executed.
  */
 void autonomous() {
+	autonIsRuning = true;
 	autonRoute(skills_seven_pin);
 	//PID_tuning(LATERAL, 24);
 }
@@ -90,6 +90,7 @@ void autonomous() {
  */
 
 void opcontrol() {
+	autonIsRuning = false;
 	chassis.cancelMotion();
 	buttons.resume();
 	// Loops until broken by controller or competition control

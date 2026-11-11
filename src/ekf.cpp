@@ -4,17 +4,7 @@
 // TECH: The file implements an EKF with a 3-state model for x, y, and heading,
 // including prediction and measurement update math using covariance and Kalman gain.
 #include "devices.hpp" // IWYU pragma: keep
-#include "ekf.hpp"
-
-namespace {
-constexpr double degreesToRadians = M_PI / 180.0;
-constexpr double radiansToDegrees = 180.0 / M_PI;
-
-// Wraps an angle in radians to (-pi, pi].
-double wrapRadians(double angle) {
-   return wrap(angle, 0.0, 2.0 * M_PI);
-}
-} // namespace
+#include "ekf.hpp" // IWYU pragma: keep
 
 Ekf poseEkf;
 
@@ -30,7 +20,7 @@ Ekf::Ekf(lemlib::Pose initialPose, double initialPositionVariance,
 // starting uncertainty values.
 void Ekf::reset(lemlib::Pose pose, double positionVariance,
                double headingVariance) {
-   state = {pose.x, pose.y, wrapRadians(pose.theta * degreesToRadians)};
+   state = {pose.x, pose.y, wrapRadians(lemlib::degToRad(pose.theta))};
    covariance = {};
    covariance[0][0] = positionVariance;
    covariance[1][1] = positionVariance;
@@ -105,7 +95,7 @@ void Ekf::updatePose(lemlib::Pose measuredPose,
                      double headingMeasurementVariance) {
    updateScalarMeasurement(0, measuredPose.x, positionMeasurementVariance);
    updateScalarMeasurement(1, measuredPose.y, positionMeasurementVariance);
-   updateScalarMeasurement(2, measuredPose.theta * degreesToRadians,
+   updateScalarMeasurement(2, lemlib::degToRad(measuredPose.theta),
                            headingMeasurementVariance);
    state[2] = wrapRadians(state[2]);
 }
@@ -152,7 +142,7 @@ void Ekf::updateScalarMeasurement(std::size_t stateIndex, double measurement,
 }
 
 lemlib::Pose Ekf::getPose() const {
-   return lemlib::Pose(state[0], state[1], state[2] * radiansToDegrees);
+   return lemlib::Pose(state[0], state[1], lemlib::radToDeg(state[2]));
 }
 
 namespace {
@@ -166,7 +156,7 @@ void ekf_fn() {
        // Turn since last tick (degrees, wrapped so 359 -> 1 counts as +2).
        const double turnDegrees = wrap(now.theta - last.theta, 0.0, 360.0);
        const double midHeadingRadians =
-           (last.theta + turnDegrees / 2.0) * degreesToRadians;
+           lemlib::degToRad((last.theta + turnDegrees / 2.0));
 
        // Distance moved along the robot's heading (negative when backing up).
        const double dx = now.x - last.x;
@@ -176,7 +166,7 @@ void ekf_fn() {
 
        // Starting variances: ~0.2 in of drift growth per second driving,
        // ~0.6 degrees of heading growth per second. Tune these later.
-       poseEkf.predict(forward, turnDegrees * degreesToRadians, 0.0004,
+       poseEkf.predict(forward, lemlib::degToRad(turnDegrees), 0.0004,
                        0.000001);
 
        last = now;

@@ -3,8 +3,7 @@
 // the sequence of actions the robot performs without driver input to score points.
 // TECH: This file chains movement calls, lift actions, and claw state changes to
 // execute a scripted autonomous plan.
-#include "autonroutes.hpp"
-#include "devices.hpp"
+#include "devices.hpp" // IWYU pragma: keep
 
 using namespace pros;
 
@@ -13,6 +12,8 @@ using namespace pros;
 // matchload, and then returns to score again on the same side of the field.
 // This is the simplest repeatable route and is the baseline for testing drive
 // and scoring reliability.
+bool autonIsRuning = false;
+
 void three_pin_match_auto(autonside side = right) {
     if (side == right) {
         // Alliance goal pin 1

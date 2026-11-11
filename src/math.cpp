@@ -1,15 +1,28 @@
+// TEAM: Shared utility helpers.
+// These functions support the robot's math and control logic across multiple
+// subsystems.
+// TECH: This file contains general-purpose helper functions such as value
+// wrapping for angle continuity and other reusable math utilities.
 #include "devices.hpp" // IWYU pragma: keep
 
+using namespace pros;
 
-std::array<std::array<double, 3>, 3> multiply(const std::array<std::array<double, 3>, 3>& a, const std::array<std::array<double, 3>, 3>& b) {
-    std::array<std::array<double, 3>, 3> result;
-    for (int i = 0; i < 3; ++i) {
-        for (int j = 0; j < 3; ++j) {
-            result[i][j] = 0;
-            for (int k = 0; k < 3; ++k) {
-                result[i][j] += a[i][k] * b[k][j];
-            }
-        }
-    }
-    return result;
+// Wraps a value into a circular range. This is especially useful for angles,
+// where 359 degrees should wrap back to 0 instead of continuing past the limit.
+// min is inclusive, max is exlusive. It keeps heading math stable when the
+// robot crosses the 0/360 boundary.
+double wrap(double value, double min, double max) {
+	if (value < min) value += max;
+	else if (value >= max) value -= std::abs(max - min);
+	return value;
+}
+
+// Wraps an angle in radians to (0, 2π).
+double wrapRadians(double angle) {
+   return wrap(angle, 0.0, 2.0 * M_PI);
+}
+
+// Wraps an angle in radians to (0, 360).
+double wrapDegrees(double angle) {
+   return wrap(angle, 0.0, 360);
 }

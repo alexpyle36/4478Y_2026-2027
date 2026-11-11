@@ -1,8 +1,8 @@
 // Monte Carlo localization support types and declarations.
 // This header is intentionally lightweight and is used by the particle filter.
-#include "main.h"
+#include "main.h" // IWYU pragma: keep
 
-#include <vector>
+#include <vector> // IWYU pragma: keep
 
 // A single hypothesis for the robot's pose in the field.
 // Each particle stores a possible x/y/heading plus its confidence weight.

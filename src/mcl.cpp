@@ -7,6 +7,7 @@
 #include "devices.hpp" // IWYU pragma: keep
 #include "lemlib/pose.hpp"
 #include "lemlib/util.hpp"
+#include "math.hpp"
 #include <random>
 #include <vector>
 
@@ -145,14 +146,13 @@ lemlib::Pose estimatePose(const std::vector<Particle>& particle) {
     for (int i = 0; i < particle.size(); i++) {
         x += particle[i].x * particle[i].weight;
         y += particle[i].y * particle[i].weight;
-        double rad = particle[i].theta * (M_PI / 180.0);
+        double rad = lemlib::degToRad(particle[i].theta);
         totalSin += std::sin(rad) * particle[i].weight;
         totalCos += std::cos(rad) * particle[i].weight;
         totalWeight += particle[i].weight;
     }
     float finalRad = std::atan2(totalSin, totalCos);
-    float finalTheta = finalRad * (180.0 / M_PI);
-    if (finalTheta < 0.0) finalTheta += 360.0;
+    float finalTheta = wrapDegrees(lemlib::radToDeg(finalRad));
     if (totalWeight == 0.0) {
         return {x, y, finalTheta};
     }

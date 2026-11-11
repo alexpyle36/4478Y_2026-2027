@@ -7,10 +7,9 @@
 #include "lemlib/api.hpp" // IWYU pragma: keep
 #include "autonroutes.hpp" // IWYU pragma: keep
 #include "devices.hpp" // IWYU pragma: keep
-#include "distance.hpp" // IWYU pragma: keep
 #include "drivercontrol.hpp" // IWYU pragma: keep
 #include "ekf.hpp" // IWYU pragma: keep
-#include "functions.hpp" // IWYU pragma: keep
+#include "math.hpp" // IWYU pragma: keep
 #include "initialize.hpp" // IWYU pragma: keep
 #include "mcl.hpp" // IWYU pragma: keep
 #include "more.hpp" // IWYU pragma: keep
@@ -55,6 +54,8 @@ class Cascade {
         double getHeight();
 
         int maxMotorSpeed();
+
+        bool isOverheated();
     private:
         pros::MotorGroup motors;
 
@@ -84,12 +85,36 @@ class Claw{
         clawState currentClawState = CLOSED;
 };
 
+enum Dist {
+    FRONT,
+    RIGHT,
+    BACK,
+    LEFT
+};
+
+class DistanceSensors {
+    public:
+        DistanceSensors(pros::Distance& f, pros::Distance& r, pros::Distance& b, pros::Distance& l);
+
+        void findObject_fn();
+
+        void turnToFind(float aproxTheta, Dist side);
+
+        lemlib::Pose rayCasting(lemlib::Pose distPose, bool ignoreError);
+    private:
+        pros::Distance front;
+        pros::Distance right;
+        pros::Distance back;
+        pros::Distance left;
+        Dist dir;
+        bool objectDetected = false;
+};
+
 extern pros::Controller master;
+extern pros::MotorGroup left_mg;
+extern pros::MotorGroup right_mg;
 extern Cascade cascade;
 extern Claw claw;
 extern pros::Imu imu;
-extern pros::Distance front_sensor;
-extern pros::Distance right_sensor;
-extern pros::Distance back_sensor;
-extern pros::Distance left_sensor;
+extern DistanceSensors distanceSensors;
 extern lemlib::Chassis chassis;

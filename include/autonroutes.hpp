@@ -14,5 +14,7 @@ enum autonside {
     right = 2
 };
 
+extern bool autonIsRuning;
+
 // Dispatches to the selected autonomous routine for the chosen alliance side.
 void autonRoute(autonroute route, autonside side = right);
