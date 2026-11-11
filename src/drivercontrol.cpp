@@ -7,6 +7,17 @@
 
 using namespace pros;
 
+// Input curve for throttle input during driver control
+lemlib::ExpoDriveCurve throttle_curve(3, // Out of 127
+                                      12, // Out of 127
+                                      1.015
+);
+// Input curve for steer input during driver control
+lemlib::ExpoDriveCurve steer_curve(4, // Out of 127
+                                   12, // Out of 127
+                                   1.08
+);
+
 // Reads the controller buttons and performs the robot's operator actions.
 // This loop is the main bridge between the gamepad and the subsystem logic.
 // It decides when to open/close the claw, move the cascade lift, and hold the

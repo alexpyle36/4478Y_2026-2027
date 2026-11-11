@@ -111,9 +111,17 @@ Claw::Claw(adi::DigitalOut& pnuematic) : piston(pnuematic) {}
 // Updates the pneumatic claw state and stores the new state internally.
 // This makes it easy for the rest of the code to toggle the claw without
 // re-reading the physical valve directly.
-void Claw::setClaw(clawState state) {
-	currentClawState = state;
-	piston.set_value(state);
+void Claw::setClaw(clawState state, bool waitForLevel) {
+	double lastPitch = imu.get_pitch();
+	pros::delay(100); // Wait for 100ms to allow the IMU to update
+	while (waitForLevel && std::abs(lastPitch - imu.get_pitch()) > 2) {
+		lastPitch = imu.get_pitch();
+		pros::delay(100); // Wait for 100ms to allow the IMU to update
+	}
+	if (currentClawState != state) {
+		currentClawState = state;
+		piston.set_value(state);
+	}
 }
 
 Claw::clawState Claw::getState() {
@@ -148,16 +156,16 @@ Distance right_sensor(14);
 Distance back_sensor(16);
 // Left distance sensor
 Distance left_sensor(17);
-// Vertical rotation sensor
-Rotation vertical_sensor(18);
+// Vertical rotation sensor 1
+Rotation vertical_sensor(4);
 // Horizontal rotation sensor
-Rotation horizontal_sensor(19);
+Rotation horizontal_sensor(5);
 // Cascade motor group
 MotorGroup cascadeMotorGroup({1, -2, 9, -10}, MotorGearset::green);
 // Cascade object for controlling the cascade lift
 Cascade cascade(cascadeMotorGroup);
 // Vertical tracking wheel
-lemlib::TrackingWheel vertical_tracking_wheel(&vertical_sensor, lemlib::Omniwheel::NEW_2, 15);
+lemlib::TrackingWheel vertical_tracking_wheel(&vertical_sensor, lemlib::Omniwheel::NEW_2, 1);
 // Horizontal tracking wheel
 lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_sensor, lemlib::Omniwheel::NEW_2, 0.5);
 // Odometry settings
@@ -166,38 +174,6 @@ lemlib::OdomSensors odomSensors(&vertical_tracking_wheel,
 								&horizontal_tracking_wheel,
 								nullptr,
 								&imu
-);
-// Lateral PID controller
-lemlib::ControllerSettings lateral_controller(12, // Best working value: 20
-											  0, // Best working value: 0
-											  3.95, // Best working value: 5
-											  0, // Best working value: 3
-											  0, // Best working value: 1
-											  0, // Best working value: 100
-											  0, // Best working value: 3
-											  0, // Best working value: 500
-											  20 // Best working value: 20
-);
-// Angular PID controller
-lemlib::ControllerSettings angular_controller(2.35, // Best working value: 2.35
-											  0, // Best working value: 0
-											  19.0, // Best working value: 19
-											  0,
-											  1,
-											  100,
-											  3,
-											  500,
-											  0
-);
-// Input curve for throttle input during driver control
-lemlib::ExpoDriveCurve throttle_curve(3, // Out of 127
-                                      12, // Out of 127
-                                      1.015
-);
-// Input curve for steer input during driver control
-lemlib::ExpoDriveCurve steer_curve(4, // Out of 127
-                                   12, // Out of 127
-                                   1.08
 );
 // Chassis settiings
 lemlib::Chassis chassis(drivetrainSettings,

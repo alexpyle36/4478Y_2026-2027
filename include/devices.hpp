@@ -15,6 +15,7 @@
 #include "mcl.hpp" // IWYU pragma: keep
 #include "more.hpp" // IWYU pragma: keep
 #include "pid.hpp" // IWYU pragma: keep
+#include "math.hpp" // IWYU pragma: keep
 #include <algorithm> // IWYU pragma: keep
 #include <cmath> // IWYU pragma: keep
 #include <vector> // IWYU pragma: keep
@@ -75,7 +76,7 @@ class Claw{
             OPEN = true
         };
 
-        void setClaw(clawState state);
+        void setClaw(clawState state, bool waitForLevel = false);
 
         clawState getState();
     private:
@@ -86,6 +87,7 @@ class Claw{
 extern pros::Controller master;
 extern Cascade cascade;
 extern Claw claw;
+extern pros::Imu imu;
 extern pros::Distance front_sensor;
 extern pros::Distance right_sensor;
 extern pros::Distance back_sensor;
