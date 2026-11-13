@@ -67,7 +67,8 @@ void competition_initialize() {
  */
 void autonomous() {
 	autonIsRuning = true;
-	autonRoute(skills_seven_pin);
+	cascade.score(6.5, 1000);
+	//autonRoute(four_pin);
 	//PID_tuning(LATERAL, 24);
 }
 

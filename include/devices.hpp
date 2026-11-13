@@ -43,7 +43,7 @@ class Cascade {
     public:
         Cascade(pros::AbstractMotor& motorgroup);
 
-        void score(double height, scoreParams params = {});
+        void score(double height, int timeout, scoreParams params = {});
         
         void setZeroPos(double inches = 0);
 
@@ -56,6 +56,7 @@ class Cascade {
         int maxMotorSpeed();
 
         bool isOverheated();
+
     private:
         pros::MotorGroup motors;
 
@@ -64,6 +65,8 @@ class Cascade {
         double degreesToInches(double deg);
 
         static double perimeter;
+
+        void pid(double target, int maxSpeed, int timeout);
 };
 
 

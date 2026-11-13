@@ -41,7 +41,7 @@ void mainDisp_fn() {
                     break;
             }
         }
-        else master.print(2, 0, "X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+        else master.print(2, 0, "Cascade: %f", cascade.getHeight()); //master.print(2, 0, "X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
         delay(100);
     }
 }

@@ -4,6 +4,10 @@
 // TECH: Motor groups, sensor objects, and chassis configuration are created here
 // and exposed as global subsystem instances for the rest of the project.
 #include "devices.hpp" // IWYU pragma: keep
+#include "lemlib/pid.hpp"
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
 
 using namespace pros;
 
@@ -22,12 +26,12 @@ using namespace pros;
 	static constexpr double ELEVEN = 11; // temporary
 	static constexpr double TWELVE = 12; // temporary
 	static constexpr double THIRTEEN = 13; // temporary
-};*/
+}*/
 
 // Cascade class
 Cascade::Cascade(AbstractMotor& motorgroup) : motors(motorgroup) {}
 
-double Cascade::perimeter = ((0.164 * M_PI) + (((31.0 / 36.0) - 0.164) * 4)) * 3;
+double Cascade::perimeter = ((0.164 * M_PI) + (((31.0 / 36.0) - 0.164) * 4)) / 1.5;
 
 int Cascade::maxMotorSpeed() {
 	const auto gearings = motors.get_gearing_all();
@@ -57,18 +61,72 @@ double Cascade::degreesToInches(double deg) {
 // converts it into the exact motor movement needed for the mechanism. It also
 // supports scoring offsets used when the robot must line up with pins or goal
 // geometry.
-void Cascade::score(double height, scoreParams params) {// One half pin/cup is 3.25 inches
-	if (params.inHalfPins) {
-		height *= 3.25;
-		if (params.goalType == Goal::ALLIANCE) height += 3.25;
-		else if (params.goalType == Goal::NEUTRAL) height += 5.8;
-		else height += 8.7;
+// Alliance goal heights: 6, 12
+
+void Cascade::pid(double target, int maxSpeed, int timeout) {
+	lemlib::PID pid(2, 0, 5);
+	const std::uint32_t startTime = pros::millis();
+	while (true) {
+		const double error = target - getHeight();
+		if (std::abs(error) <= 0.1) {
+			brake();
+		}
+		if (pros::millis() - startTime >= static_cast<std::uint32_t>(timeout)) {
+			brake();
+		}
+
+		const double outputInchesPerSecond = pid.update(static_cast<float>(error));
+		double velocityRpm = outputInchesPerSecond * 60 / perimeter;
+		if (std::abs(velocityRpm) < 1) velocityRpm = error > 0 ? 1 : -1;
+		const int velocity = static_cast<int>(std::round(velocityRpm));
+		motors.move_velocity(std::max(-maxSpeed, std::min(velocity, maxSpeed)));
+		pros::delay(10);
 	}
-	const int maxSpeed = maxMotorSpeed();
-	const int speed = params.maxspeed == -1
-		? maxSpeed
-		: std::min(std::abs(params.maxspeed), maxSpeed);
-	motors.move_absolute(inchesToDegrees(height), maxSpeed);
+}
+
+void Cascade::score(double height, int timeout, scoreParams params) {
+	if (params.inHalfPins) {
+		switch (static_cast<int>(height)) {
+			case 1:
+				height = 6;
+				break;
+			case 2:
+				height = 10;
+				break;
+			case 3:
+				height = 15;
+				break;
+			case 4:
+				height = 20;
+				break;
+			case 5:
+				height = 25;
+				break;
+			case 6:
+				height = 30;
+				break;
+			case 7:
+				height = 35;
+				break;
+			case 8:
+				height = 40;
+				break;
+			case 9:
+				height = 45;
+				break;
+			case 10:
+				height = 50;
+				break;
+			case 11:
+				height = 55;
+				break;
+		}
+	}
+	const int motorMaxSpeed = maxMotorSpeed();
+	const int speedLimit = params.maxspeed == -1
+		? motorMaxSpeed
+		: std::min(std::abs(params.maxspeed), motorMaxSpeed);
+	pid(height, speedLimit, timeout);
 }	
 
 // Resets the lift's measured zero position so future heights are referenced from
@@ -364,25 +422,45 @@ Distance back_sensor(16);
 Distance left_sensor(17);
 // Distance sensor object for controlling the distance sensors
 DistanceSensors distanceSensors(front_sensor, right_sensor, back_sensor, left_sensor);
-// Vertical rotation sensor 1
-Rotation vertical_sensor(4);
 // Horizontal rotation sensor
 Rotation horizontal_sensor(5);
 // Cascade motor group
 MotorGroup cascadeMotorGroup({1, -2, 9, -10}, MotorGearset::green);
 // Cascade object for controlling the cascade lift
 Cascade cascade(cascadeMotorGroup);
-// Vertical tracking wheel
-lemlib::TrackingWheel vertical_tracking_wheel(&vertical_sensor, lemlib::Omniwheel::NEW_2, 1);
 // Horizontal tracking wheel
 lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_sensor, lemlib::Omniwheel::NEW_2, 0.5);
 // Odometry settings
-lemlib::OdomSensors odomSensors(&vertical_tracking_wheel,
+lemlib::OdomSensors odomSensors(nullptr,
 								nullptr,
 								&horizontal_tracking_wheel,
 								nullptr,
 								&imu
 );
+
+// Lateral PID controller
+lemlib::ControllerSettings lateral_controller(10, // Best working value: 12
+											  0, // Best working value: 0
+											  3, // Best working value: 3.95
+											  0, // Best working value: 3
+											  0, // Best working value: 1
+											  0, // Best working value: 100
+											  0, // Best working value: 3
+											  0, // Best working value: 500
+											  0 // Best working value: 20
+);
+// Angular PID controller
+lemlib::ControllerSettings angular_controller(2.35, // Best working value: 2.35
+											  0, // Best working value: 0
+											  19.0, // Best working value: 19
+											  0,
+											  1,
+											  100,
+											  3,
+											  500,
+											  0
+);
+
 // Chassis settiings
 lemlib::Chassis chassis(drivetrainSettings,
 						lateral_controller,

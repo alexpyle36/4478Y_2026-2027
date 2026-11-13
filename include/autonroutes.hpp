@@ -6,7 +6,8 @@
 enum autonroute {
     match_three_pin = 1,
     skills_seven_pin = 2,
-    AWP = 3
+    AWP = 3,
+    four_pin = 4
 };
 
 enum autonside {

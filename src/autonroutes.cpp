@@ -18,18 +18,17 @@ void three_pin_match_auto(autonside side = right) {
     if (side == right) {
         // Alliance goal pin 1
         chassis.setPose(-9.5, 9, 0);
-        cascade.score(13);
+        cascade.score(6, 1000);
         chassis.moveToPoint(-9.5, 24, 800);
         chassis.turnToHeading(270, 500);
         chassis.moveToPoint(-30, 24, 1400);
-        chassis.waitUntil(17);
-        cascade.score(6);
         chassis.waitUntilDone();
+        cascade.score(3, 1000);
         claw.setClaw(Claw::OPEN);
         delay(100);
         // Matchloader pin 1
         chassis.moveToPoint(0, 24, 1200, {.forwards = false});
-        cascade.score(0);
+        cascade.score(0, 1000);
         chassis.turnToHeading(180, 500);
         chassis.moveToPoint(0, 4, 850);
         chassis.waitUntilDone();
@@ -38,18 +37,18 @@ void three_pin_match_auto(autonside side = right) {
         delay(200);
         // Alliance goal pin 2
         chassis.moveToPoint(0, 22, 800, {.forwards = false});
-        cascade.score(20);
+        cascade.score(20, 1000);
         chassis.turnToHeading(270, 500);
         chassis.moveToPoint(-28.5, 22, 1400, {.maxSpeed = 60});
         chassis.waitUntil(27);
-        cascade.score(12);
+        cascade.score(12, 1000);
         chassis.waitUntilDone();
         delay(400);
         claw.setClaw(Claw::OPEN);
         delay(100);
         // Matchloader pin 2
         chassis.moveToPoint(0, 22, 800, {.forwards = false});
-        cascade.score(0);
+        cascade.score(0, 1000);
         chassis.turnToHeading(180, 500);
         chassis.moveToPoint(0, 4, 850);
         chassis.waitUntilDone();
@@ -58,12 +57,12 @@ void three_pin_match_auto(autonside side = right) {
         delay(200);
         // Alliance goal pin 3
         chassis.moveToPoint(0, 20, 1000, {.forwards = false});
-        cascade.score(43);
+        cascade.score(43, 1000);
         chassis.turnToHeading(270, 500);
         chassis.moveToPoint(-28.5, 20, 1400, {.maxSpeed = 45});
         chassis.waitUntil(27);
         delay(300);
-        cascade.score(32);
+        cascade.score(32, 1000);
         chassis.waitUntilDone();
         delay(400);
         claw.setClaw(Claw::OPEN);
@@ -72,18 +71,18 @@ void three_pin_match_auto(autonside side = right) {
     } else {
         // Alliance goal pin 1
         chassis.setPose(9.5, 9, 0);
-        cascade.score(13);
+        cascade.score(13, 1000);
         chassis.moveToPoint(9.5, 24, 800);
         chassis.turnToHeading(90, 500);
         chassis.moveToPoint(29.5, 24, 1400);
         chassis.waitUntil(17);
-        cascade.score(6);
+        cascade.score(6, 1000);
         chassis.waitUntilDone();
         claw.setClaw(Claw::OPEN);
         delay(100);
         // Matchloader pin 1
         chassis.moveToPoint(0, 24, 1200, {.forwards = false});
-        cascade.score(0);
+        cascade.score(0, 1000);
         chassis.turnToHeading(180, 500);
         chassis.moveToPoint(0, 4, 850);
         chassis.waitUntilDone();
@@ -92,17 +91,17 @@ void three_pin_match_auto(autonside side = right) {
         delay(200);
         // Alliance goal pin 2
         chassis.moveToPoint(0, 22, 800, {.forwards = false});
-        cascade.score(20);
+        cascade.score(20, 1000);
         chassis.turnToHeading(90, 500);
         chassis.moveToPoint(28.5, 22, 1400);
         chassis.waitUntil(27);
-        cascade.score(12);
+        cascade.score(12, 1000);
         chassis.waitUntilDone();
         claw.setClaw(Claw::OPEN);
         delay(100);
         // Matchloader pin 2
         chassis.moveToPoint(0, 22, 800, {.forwards = false});
-        cascade.score(0);
+        cascade.score(0, 1000);
         chassis.turnToHeading(180, 500);
         chassis.moveToPoint(0, 4, 850);
         chassis.waitUntilDone();
@@ -111,16 +110,41 @@ void three_pin_match_auto(autonside side = right) {
         delay(200);
         // Alliance goal pin 3
         chassis.moveToPoint(0, 20, 1000, {.forwards = false});
-        cascade.score(40);
+        cascade.score(40, 1000);
         chassis.turnToHeading(90, 500);
         chassis.moveToPoint(28.5, 20, 1400, {.maxSpeed = 70});
         chassis.waitUntil(27);
-        cascade.score(34);
+        cascade.score(34, 1000);
         chassis.waitUntilDone();
         claw.setClaw(Claw::OPEN);
         delay(100);
         chassis.moveToPoint(0, 22, 1000, {.forwards = false});
     }
+}
+
+void score_and_matchload_one(double scoreHeight) {
+    cascade.score(scoreHeight, 1000);
+    chassis.moveToPoint(48.982698, -30.538577, 1000);
+    chassis.waitUntilDone();
+    cascade.score(scoreHeight - 3, 1000);
+    claw.setClaw(Claw::OPEN);
+    chassis.moveToPoint(57, -59, 1000, {.forwards = false});
+    cascade.score(0, 1000);
+    chassis.turnToHeading(90, 1000);
+    chassis.moveToPoint(62, -59, 1000);
+    chassis.waitUntilDone();
+    claw.setClaw(Claw::CLOSED);
+    delay(200);
+    chassis.moveToPoint(57, -59, 1000, {.forwards = false});
+    chassis.turnToHeading(344.268, 1000);
+}
+
+void four_pin_auto() {
+    chassis.setPose(57, -59, 344.268);
+    score_and_matchload_one(6);
+    score_and_matchload_one(15);
+    score_and_matchload_one(20);
+    score_and_matchload_one(25);
 }
 
 /** Seven pins, 5 cups(1 preload and 5 matchloads), all yellow sides visible, 4 allaiance, 2 mid, toggle to red.
@@ -136,7 +160,7 @@ void seven_pin_skills_auto() {
     // Alliance goal pins 1-3 & Matchloader pins 1-2
     three_pin_match_auto();
     // Matchloader pin 3
-    cascade.score(0);
+    cascade.score(0, 1000);
     chassis.turnToHeading(180, 500);
     chassis.moveToPoint(-4, 4, 850);
     chassis.waitUntilDone();
@@ -145,17 +169,17 @@ void seven_pin_skills_auto() {
     delay(200);
     // Alliance goal pin 4
     chassis.moveToPoint(0, 20, 1000, {.forwards = false});
-    cascade.score(60);
+    cascade.score(60, 1000);
     chassis.turnToHeading(270, 500);
     chassis.moveToPoint(-28.5, 20, 2000, {.maxSpeed = 60});
     chassis.waitUntil(27);
-    cascade.score(50);
+    cascade.score(50, 1000);
     chassis.waitUntilDone();
     claw.setClaw(Claw::OPEN);
     delay(100);
     // Matchloader pin 4
     chassis.moveToPoint(0, 22, 1000, {.forwards = false});
-    cascade.score(0);
+    cascade.score(0, 1000);
     chassis.turnToHeading(180, 500);
     chassis.moveToPoint(4, 2, 850);
     chassis.waitUntilDone();
@@ -166,9 +190,9 @@ void seven_pin_skills_auto() {
     chassis.moveToPoint(0, 20, 1000, {.forwards = false});
     chassis.turnToPoint(-52, 65, 500);
     chassis.moveToPoint(-52, 65, 3500);
-    cascade.score(40);
+    cascade.score(40, 1000);
     chassis.waitUntil(30);
-    cascade.score(34);
+    cascade.score(34, 1000);
     chassis.waitUntilDone();
     claw.setClaw(Claw::OPEN);
     delay(100);
@@ -199,5 +223,8 @@ void autonRoute(autonroute route, autonside side) {
 		case AWP:
 			AWPAuton();
 			break;
+        case four_pin:
+            four_pin_auto();
+            break;
 	};
 }
