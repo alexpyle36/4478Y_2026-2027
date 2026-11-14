@@ -5,6 +5,7 @@
 // and exposed as global subsystem instances for the rest of the project.
 #include "devices.hpp" // IWYU pragma: keep
 #include "lemlib/pid.hpp"
+#include "lemlib/util.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -28,12 +29,16 @@ using namespace pros;
 	static constexpr double THIRTEEN = 13; // temporary
 }*/
 
+const double pinHeight = 6.5;
+
 // Cascade class
 Cascade::Cascade(AbstractMotor& motorgroup) : motors(motorgroup) {}
 
-double Cascade::perimeter = ((0.164 * M_PI) + (((31.0 / 36.0) - 0.164) * 4)) / 1.5;
+const int startingHeight = 2;
 
-int Cascade::maxMotorSpeed() {
+const double Cascade::perimeter = ((0.164 * M_PI) + (((31.0 / 36.0) - 0.164) * 4)) / 1.5;
+
+const int Cascade::maxMotorSpeed() {
 	const auto gearings = motors.get_gearing_all();
 	if (gearings.empty() || gearings.front() == MotorGears::invalid) return 0;
 
@@ -48,11 +53,11 @@ int Cascade::maxMotorSpeed() {
 	return 0;
 }
 
-int Cascade::inchesToDegrees(double inches) {
+const int Cascade::inchesToDegrees(const double inches) {
 	return std::round((inches * 360) / perimeter);
 }
 
-double Cascade::degreesToInches(double deg) {
+const double Cascade::degreesToInches(const double deg) {
 	return (deg * perimeter) / 360;
 }
 
@@ -63,7 +68,7 @@ double Cascade::degreesToInches(double deg) {
 // geometry.
 // Alliance goal heights: 6, 12
 
-void Cascade::pid(double target, int maxSpeed, int timeout) {
+void Cascade::pid(const double target, const int maxSpeed, const int timeout) {
 	lemlib::PID pid(2, 0, 5);
 	const std::uint32_t startTime = pros::millis();
 	while (true) {
@@ -84,61 +89,40 @@ void Cascade::pid(double target, int maxSpeed, int timeout) {
 	}
 }
 
-void Cascade::score(double height, int timeout, scoreParams params) {
+void Cascade::score(double height, const int timeout, const scoreParams params) {
+	
+	switch (params.goalType) {
+		case Goal::ALLIANCE:
+			height += 1;
+			break;
+		case Goal::NEUTRAL:
+			height += 2;
+			break;
+		case Goal::CENTER:
+			height += 3;
+			break;
+	}
 	if (params.inHalfPins) {
-		switch (static_cast<int>(height)) {
-			case 1:
-				height = 6;
-				break;
-			case 2:
-				height = 10;
-				break;
-			case 3:
-				height = 15;
-				break;
-			case 4:
-				height = 20;
-				break;
-			case 5:
-				height = 25;
-				break;
-			case 6:
-				height = 30;
-				break;
-			case 7:
-				height = 35;
-				break;
-			case 8:
-				height = 40;
-				break;
-			case 9:
-				height = 45;
-				break;
-			case 10:
-				height = 50;
-				break;
-			case 11:
-				height = 55;
-				break;
-		}
+		height *= pinHeight / 2;
 	}
 	const int motorMaxSpeed = maxMotorSpeed();
 	const int speedLimit = params.maxspeed == -1
 		? motorMaxSpeed
 		: std::min(std::abs(params.maxspeed), motorMaxSpeed);
+	height = std::max(0.0, height);
 	pid(height, speedLimit, timeout);
 }	
 
 // Resets the lift's measured zero position so future heights are referenced from
 // a known starting point.
-void Cascade::setZeroPos(double inches) {
+void Cascade::setZeroPos(const double inches) {
 	motors.set_zero_position_all(inchesToDegrees(inches));
 }
 
 // Drives the lift in a direction until told to stop.
 // This is used for manual control, while the score() method is for target-based
 // scoring moves.
-void Cascade::move(moveParams params) {
+void Cascade::move(const moveParams params) {
 	const int maxSpeed = maxMotorSpeed();
 	const int speed = params.maxspeed == -1
 		? maxSpeed
@@ -153,17 +137,18 @@ void Cascade::brake() {
 	motors.brake();
 }
 
-double Cascade::getHeight() {
-	double totalPos = 0;
-	for (int i = 0; i < motors.size(); i++) {
-		totalPos += motors.get_position(i);
+const double Cascade::getHeight() {
+	double totalPos = 0.0;
+	for (const auto& motor : motors.get_position_all()) {
+		totalPos += motor;
 	}
-	return degreesToInches(totalPos / motors.get_position_all().size());;
+	const double averagePos = (totalPos / motors.size()) + startingHeight;
+	return degreesToInches(averagePos);
 }
 
-bool Cascade::isOverheated() {
-	for (int i = 0; i < motors.size(); i++) {
-		if (motors.get_temperature(i) >= 50) {
+const bool Cascade::isOverheated() {
+	for (const auto& motor : motors.get_temperature_all()) {
+		if (motor >= maxTemp) {
 			return true;
 		}
 	}
@@ -177,20 +162,14 @@ Claw::Claw(adi::DigitalOut& pnuematic) : piston(pnuematic) {}
 // Updates the pneumatic claw state and stores the new state internally.
 // This makes it easy for the rest of the code to toggle the claw without
 // re-reading the physical valve directly.
-void Claw::setClaw(clawState state, bool waitForLevel) {
-	double lastPitch = imu.get_pitch();
-	pros::delay(100); // Wait for 100ms to allow the IMU to update
-	while (waitForLevel && std::abs(lastPitch - imu.get_pitch()) > 2) {
-		lastPitch = imu.get_pitch();
-		pros::delay(100); // Wait for 100ms to allow the IMU to update
-	}
+void Claw::setClaw(const clawState state) {
 	if (currentClawState != state) {
 		currentClawState = state;
 		piston.set_value(state);
 	}
 }
 
-Claw::clawState Claw::getState() {
+const Claw::clawState Claw::getState() {
 	return currentClawState;
 }
 
@@ -198,14 +177,13 @@ Claw::clawState Claw::getState() {
 
 DistanceSensors::DistanceSensors(Distance& f, Distance& r, Distance& b, Distance& l) : front(f), right(r), back(b), left(l) {}
 
-
 // Polls the selected distance sensor until the robot sees an object in range.
 // This effectively turns the sensor into a simple detection trigger for turning
 // and field-feature alignment routines. It is a basic object-search loop used
 // before aiming a motion toward a target.
 void DistanceSensors::findObject_fn() {
 	while (true) {
-		if (chassis.isInMotion()) break;
+		if (!chassis.isInMotion()) break;
 		if (dir == Dist::FRONT) {
 			if (front.get_object_size() > 100 && front.get_object_size() < 200) {
 				chassis.cancelMotion();
@@ -255,7 +233,7 @@ void DistanceSensors::findObject_fn() {
 // object's direction before moving toward it.
 // In practical terms, this is a "scan then commit" behavior: turn a bit,
 // look for the object, and only continue once the robot has a reliable estimate.
-void DistanceSensors::turnToFind(float aproxTheta, Dist side) {
+void DistanceSensors::turnToFind(const float aproxTheta, const Dist side) {
 	dir = side;
 	chassis.turnToHeading(aproxTheta - 15, 500);
 	findObject_fn();
@@ -274,7 +252,7 @@ void DistanceSensors::turnToFind(float aproxTheta, Dist side) {
 // calculated position is close enough to the current estimate.
 // This is a sanity check layer: if the sensor-based pose would drift wildly from
 // the current one, we ignore it rather than corrupting the robot's state.
-lemlib::Pose DistanceSensors::rayCasting(lemlib::Pose distPose, bool ignoreError = false) {
+lemlib::Pose DistanceSensors::rayCasting(lemlib::Pose distPose, const bool ignoreError = false) {
     // Variables
 
     const double C = 3568.7;
@@ -291,27 +269,19 @@ lemlib::Pose DistanceSensors::rayCasting(lemlib::Pose distPose, bool ignoreError
     int frontWall;
     int rightSideOfWall;
 
-    double fDist = front.get_distance();
-    double rDist = right.get_distance();
-    double bDist = back.get_distance();
-    double lDist = left.get_distance();
+    const double fDist = front.get_distance();
+    const double rDist = right.get_distance();
+    const double bDist = back.get_distance();
+    const double lDist = left.get_distance();
 
     double A;
     double B;
 
-    double alpha;
-    double R;
-    double distTheta;
     double distX;
     double distY;
 
     const double maxLinearError = 5;
     const double maxThetaError = 5;
-
-    double xError;
-    double yError;
-    double linearError;
-    double thetaError;
 
     // Control structs
 
@@ -349,45 +319,36 @@ lemlib::Pose DistanceSensors::rayCasting(lemlib::Pose distPose, bool ignoreError
 
     // Math
 
-    alpha = std::atan2(B, A);
-    R = std::sqrt(std::pow(A, 2) + std::pow(B, 2));
-    distTheta = alpha + (rightSideOfWall * std::acos(C / R));
+    const double alpha = std::atan2(B, A);
+    const double R = std::sqrt(std::pow(A, 2) + std::pow(B, 2));
+    const double distTheta = lemlib::radToDeg(alpha + (rightSideOfWall * std::acos(C / R)));
     switch (frontWall) {
         case 1:
-            distX = (((C / 2) - (rDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) / 2;
-            distY = (((C / 2) - (fDist + fVertOffset) * std::cos(distTheta)) + ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta))) / 2;
+            distX = mmToIn((((C / 2) - (rDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) / 2);
+            distY = mmToIn((((C / 2) - (fDist + fVertOffset) * std::cos(distTheta)) + ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta))) / 2);
             break;
         case 2:
-            distX = (((C / 2) - (fDist + fVertOffset) * std::cos(distTheta)) + ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta))) / 2;
-            distY = (((C / 2) - (lDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta))) / 2;
+            distX = mmToIn((((C / 2) - (fDist + fVertOffset) * std::cos(distTheta)) + ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta))) / 2);
+            distY = mmToIn((((C / 2) - (lDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta))) / 2);
             break;
         case 3:
-            distX = (((C / 2) - (lDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta))) / 2;
-            distY = (((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) + ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta))) / 2;
+            distX = mmToIn((((C / 2) - (lDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta))) / 2);
+            distY = mmToIn((((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) + ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta))) / 2);
             break;
         case 4:
-            distX = (((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) + ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta))) / 2;
-            distY = (((C / 2) - (rDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) / 2;
+            distX = mmToIn((((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) + ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta))) / 2);
+            distY = mmToIn((((C / 2) - (rDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) / 2);
             break;
     }
 
-    // Conversions
-
-    distTheta = lemlib::radToDeg(distTheta);
-    distX /= 25.4;
-    distY /= 25.4;
-
     // Sanity check
 
-    xError = distX - chassis.getPose().x;
-    yError = distY - chassis.getPose().y;
-    linearError = std::sqrt(std::pow(xError, 2) + std::pow(yError, 2));
-    thetaError = lemlib::angleError(chassis.getPose().theta, distTheta, false);
-    if (ignoreError || (std::abs(linearError) < maxLinearError && std::abs(thetaError) < maxThetaError)) distPose = lemlib::Pose(distX, distY, distTheta);
-    
-    // Return
-
-    return distPose;
+    const double xError = distX - chassis.getPose().x;
+    const double yError = distY - chassis.getPose().y;
+    const double linearError = std::sqrt(std::pow(xError, 2) + std::pow(yError, 2));
+    const double thetaError = lemlib::angleError(chassis.getPose().theta, distTheta, false);
+    if (ignoreError || (std::abs(linearError) < maxLinearError && std::abs(thetaError) < maxThetaError)) return lemlib::Pose(distX, distY, distTheta);
+	else return distPose;
 }
 
 /*--------------------------------------------------------------------------------------*/
@@ -441,7 +402,7 @@ lemlib::OdomSensors odomSensors(nullptr,
 // Lateral PID controller
 lemlib::ControllerSettings lateral_controller(10, // Best working value: 12
 											  0, // Best working value: 0
-											  3, // Best working value: 3.95
+											  3.95, // Best working value: 3.95
 											  0, // Best working value: 3
 											  0, // Best working value: 1
 											  0, // Best working value: 100

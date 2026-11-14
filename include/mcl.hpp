@@ -1,5 +1,6 @@
 // Monte Carlo localization support types and declarations.
 // This header is intentionally lightweight and is used by the particle filter.
+#include "lemlib/pose.hpp"
 #include "main.h" // IWYU pragma: keep
 
 #include <vector> // IWYU pragma: keep
@@ -22,3 +23,5 @@ struct deltaPose{
 };
 
 std::vector<Particle> generator();
+
+lemlib::Pose mcl(std::vector<Particle>& particle, const lemlib::Pose& raycastingPose, const lemlib::Pose& lastRaycastingPose);

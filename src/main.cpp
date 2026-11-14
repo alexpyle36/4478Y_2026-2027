@@ -67,7 +67,7 @@ void competition_initialize() {
  */
 void autonomous() {
 	autonIsRuning = true;
-	cascade.score(6.5, 1000);
+	cascade.score(0, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
 	//autonRoute(four_pin);
 	//PID_tuning(LATERAL, 24);
 }

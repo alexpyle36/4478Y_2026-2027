@@ -122,11 +122,11 @@ void three_pin_match_auto(autonside side = right) {
     }
 }
 
-void score_and_matchload_one(double scoreHeight) {
-    cascade.score(scoreHeight, 1000);
+void score_and_matchload_one_alliance(double scoreHeight, bool inHalfPins = false) {
+    cascade.score(scoreHeight, 1000, {.inHalfPins = inHalfPins, .goalType = Goal::ALLIANCE});
     chassis.moveToPoint(48.982698, -30.538577, 1000);
     chassis.waitUntilDone();
-    cascade.score(scoreHeight - 3, 1000);
+    cascade.score(scoreHeight - 1, 1000, {.inHalfPins = inHalfPins, .goalType = Goal::ALLIANCE});
     claw.setClaw(Claw::OPEN);
     chassis.moveToPoint(57, -59, 1000, {.forwards = false});
     cascade.score(0, 1000);
@@ -141,10 +141,10 @@ void score_and_matchload_one(double scoreHeight) {
 
 void four_pin_auto() {
     chassis.setPose(57, -59, 344.268);
-    score_and_matchload_one(6);
-    score_and_matchload_one(15);
-    score_and_matchload_one(20);
-    score_and_matchload_one(25);
+    score_and_matchload_one_alliance(1, true);
+    score_and_matchload_one_alliance(2, true);
+    score_and_matchload_one_alliance(4, true);
+    score_and_matchload_one_alliance(6, true);
 }
 
 /** Seven pins, 5 cups(1 preload and 5 matchloads), all yellow sides visible, 4 allaiance, 2 mid, toggle to red.

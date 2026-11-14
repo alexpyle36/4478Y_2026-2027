@@ -11,18 +11,21 @@ using namespace pros;
 // where 359 degrees should wrap back to 0 instead of continuing past the limit.
 // min is inclusive, max is exlusive. It keeps heading math stable when the
 // robot crosses the 0/360 boundary.
-double wrap(double value, double min, double max) {
-	if (value < min) value += max;
-	else if (value >= max) value -= std::abs(max - min);
-	return value;
+double wrap(const double a, const double min, const double max) {
+	if (a < min) return a + max;
+	else if (a >= max) return a - std::abs(max - min);
 }
 
 // Wraps an angle in radians to (0, 2π).
-double wrapRadians(double angle) {
+double wrapRadians(const double angle) {
    return wrap(angle, 0.0, 2.0 * M_PI);
 }
 
 // Wraps an angle in radians to (0, 360).
-double wrapDegrees(double angle) {
+double wrapDegrees(const double angle) {
    return wrap(angle, 0.0, 360);
+}
+
+const double mmToIn(const double a) {
+	return a / 25.4;
 }

@@ -7,6 +7,8 @@
 
 using namespace pros;
 
+const int maxTemp = 50;
+
 // Prints live robot telemetry to the LCD display.
 // This is mainly used during testing and debugging so the operator can see
 // orientation, drivetrain motion, and motor health without a laptop.
@@ -22,7 +24,7 @@ void mainDisp_fn() {
         if (cascade.isOverheated()) {
             overheated += 1;
         }
-        if (left_mg.is_over_temp(0) >= 50 || left_mg.is_over_temp(1) >= 50 || right_mg.is_over_temp(0) >= 50 || right_mg.is_over_temp(1) >= 50) {
+        if (left_mg.is_over_temp(0) >= maxTemp || left_mg.is_over_temp(1) >= maxTemp || right_mg.is_over_temp(0) >= maxTemp || right_mg.is_over_temp(1) >= maxTemp) {
             overheated += 2;
         }
         if (!autonIsRuning) {
@@ -41,7 +43,7 @@ void mainDisp_fn() {
                     break;
             }
         }
-        else master.print(2, 0, "Cascade: %f", cascade.getHeight()); //master.print(2, 0, "X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+        else if (!pidOn) master.print(2, 0, "X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
         delay(100);
     }
 }
@@ -65,27 +67,27 @@ void pidErrorDisp_fn() {
 Task mainDisp(mainDisp_fn);
 Task pidErrorDisp_task(pidErrorDisp_fn);
 
-bool on = true;
+bool pidOn = true;
 
-void pidErrorDisp(double expectedTheta, double expectedDist) {
+void pidErrorDisp(const double expectedTheta, const double expectedDist) {
     expectedHeading = expectedTheta;
     expectedDistance = expectedDist;
-    if (!on) {
+    if (!pidOn) {
         pidErrorDisp_task.resume();
-        on = !on;
+        pidOn = !pidOn;
     } else {
         pidErrorDisp_task.suspend();
-        on = !on;
+        pidOn = !pidOn;
     }
 }
 
 void pidErrorDisp() {
-    if (!on) {
+    if (!pidOn) {
         pidErrorDisp_task.resume();
-        on = !on;
+        pidOn = !pidOn;
     } else {
         pidErrorDisp_task.suspend();
-        on = !on;
+        pidOn = !pidOn;
     }
 }
 

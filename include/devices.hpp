@@ -43,30 +43,32 @@ class Cascade {
     public:
         Cascade(pros::AbstractMotor& motorgroup);
 
-        void score(double height, int timeout, scoreParams params = {});
+        void score(double height, const int timeout, const scoreParams params = {});
         
-        void setZeroPos(double inches = 0);
+        void setZeroPos(const double inches = 0.0);
 
-        void move(moveParams params = {});
+        void move(const moveParams params = {});
 
         void brake();
 
-        double getHeight();
+        const double getHeight();
 
-        int maxMotorSpeed();
+        const int maxMotorSpeed();
 
-        bool isOverheated();
+        const bool isOverheated();
 
     private:
         pros::MotorGroup motors;
 
-        int inchesToDegrees(double inches);
+        static const int startingHeight;
 
-        double degreesToInches(double deg);
+        static const int inchesToDegrees(const double inches);
 
-        static double perimeter;
+        static const double degreesToInches(const double deg);
 
-        void pid(double target, int maxSpeed, int timeout);
+        static const double perimeter;
+
+        void pid(const double target, const int maxSpeed, const int timeout);
 };
 
 
@@ -80,30 +82,33 @@ class Claw{
             OPEN = true
         };
 
-        void setClaw(clawState state, bool waitForLevel = false);
+        void setClaw(const clawState state);
 
-        clawState getState();
+        const clawState getState();
     private:
-        pros::adi::DigitalOut piston;
+        const pros::adi::DigitalOut piston;
         clawState currentClawState = CLOSED;
+        
 };
 
-enum Dist {
-    FRONT,
-    RIGHT,
-    BACK,
-    LEFT
-};
+
 
 class DistanceSensors {
     public:
+        enum class Dist {
+            FRONT,
+            RIGHT,
+            BACK,
+            LEFT
+        };
+
         DistanceSensors(pros::Distance& f, pros::Distance& r, pros::Distance& b, pros::Distance& l);
 
         void findObject_fn();
 
-        void turnToFind(float aproxTheta, Dist side);
+        void turnToFind(const float aproxTheta, const Dist side);
 
-        lemlib::Pose rayCasting(lemlib::Pose distPose, bool ignoreError);
+        lemlib::Pose rayCasting(const lemlib::Pose distPose, const bool ignoreError);
     private:
         pros::Distance front;
         pros::Distance right;

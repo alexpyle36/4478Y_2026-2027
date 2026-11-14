@@ -11,16 +11,18 @@ using namespace pros;
 // This helps identify whether the robot is under- or over-correcting in a given
 // direction or turn profile. It is a compact tuning procedure that gives useful
 // feedback without requiring a full debugging setup.
-void PID_tuning(PID type, double expected) {
+void PID_tuning(const PID type, const double expected) {
 	chassis.setPose(0, 0, 0);
 	switch (type) {
 		case LATERAL:
 			pidErrorDisp(0, expected);
     		chassis.moveToPoint(0, expected, 100000);
 			chassis.waitUntilDone();
-			delay(2000);
+			delay(1000);
+    		chassis.moveToPoint(0, expected, 100000, {.forwards = false});
+			chassis.waitUntilDone();
+			delay(1000);
 			pidErrorDisp();
-    		//chassis.moveToPoint(0, expected, 100000);
 			break;
 		case ANGULAR:
 			pidErrorDisp(expected, 0);
