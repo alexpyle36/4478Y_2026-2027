@@ -141,12 +141,13 @@ void score_and_matchload_one_alliance(const double scoreHeight, const bool inHal
             ? 180 
             : 360;
 
-    const double goalActualX = 47;
-    const double goalActualY = 23.5;
+    const double allaianceGoalActualX = 47;
+    const double allaianceGoalActualY = 23.5;
     const double goalStopDist = 7.3125;
-    const double goalDX = goalActualX - initialX;
-    const double goalDY = goalActualY - initialY;
+    const double goalDX = allaianceGoalActualX - initialX;
+    const double goalDY = allaianceGoalActualY - initialY;
     const double goalDistance = std::hypot(goalDX, goalDY);
+    const double goalTotalDistance = goalDistance - goalStopDist;
     const double goalXShift = (goalDX * (goalDistance - goalStopDist) / goalDistance);
     const double goalYShift = (goalDY * (goalDistance - goalStopDist) / goalDistance);
 
@@ -194,8 +195,10 @@ void four_pin_auto(const autonquadrant quadrant) {
 }
 
 /** Seven pins, 5 cups(1 preload and 5 matchloads), all yellow sides visible, 4 allaiance, 2 mid, toggle to red.
- * 
- * @brief 70 points total.
+ * @brief a brief statement explaining what the code does
+ * @param xparam the x param
+ * @param yparam the y param
+ * @param zparam the z param
  */
 // Runs the long-form skills autonomous.
 // It builds on the match routine by continuing to score more goals and then

@@ -6,6 +6,7 @@
 #include "devices.hpp" // IWYU pragma: keep
 #include "lemlib/pid.hpp"
 #include "lemlib/util.hpp"
+#include "math.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -326,20 +327,20 @@ lemlib::Pose DistanceSensors::rayCasting(const lemlib::Pose& distPose, const boo
 	const double distTheta = lemlib::radToDeg(alpha + (rightSideOfWall * std::acos(C / R)));
 	switch (frontWall) {
 		case 1:
-			distX = mmToIn((((C / 2) - (rDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) / 2);
-			distY = mmToIn((((C / 2) - (fDist + fVertOffset) * std::cos(distTheta)) + ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta))) / 2);
+			distX = ((((C / 2) - (rDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
+			distY = ((((C / 2) - (fDist + fVertOffset) * std::cos(distTheta)) + ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
 			break;
 		case 2:
-			distX = mmToIn((((C / 2) - (fDist + fVertOffset) * std::cos(distTheta)) + ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta))) / 2);
-			distY = mmToIn((((C / 2) - (lDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta))) / 2);
+			distX = ((((C / 2) - (fDist + fVertOffset) * std::cos(distTheta)) + ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
+			distY = ((((C / 2) - (lDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
 			break;
 		case 3:
-			distX = mmToIn((((C / 2) - (lDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta))) / 2);
-			distY = mmToIn((((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) + ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta))) / 2);
+			distX = ((((C / 2) - (lDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
+			distY = ((((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) + ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
 			break;
 		case 4:
-			distX = mmToIn((((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) + ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta))) / 2);
-			distY = mmToIn((((C / 2) - (rDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) / 2);
+			distX = ((((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) + ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
+			distY = ((((C / 2) - (rDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
 			break;
 	}
 

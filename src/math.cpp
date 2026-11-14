@@ -26,7 +26,3 @@ double wrapRadians(const double angle) {
 double wrapDegrees(const double angle) {
    return wrap(angle, 0.0, 360);
 }
-
-double mmToIn(const double a) {
-	return a / 25.4;
-}

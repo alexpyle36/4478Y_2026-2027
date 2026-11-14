@@ -13,4 +13,4 @@ double wrapRadians(double angle);
 
 double wrapDegrees(double angle);
 
-double mmToIn(double a);
+constexpr double MMTOIN = 25.4;
