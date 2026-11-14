@@ -22,6 +22,8 @@
 #include <array> // IWYU pragma: keep
 #include <cstddef> // IWYU pragma: keep
 
+extern const double pinHeight;
+
 enum class Goal {
     ALLIANCE,
     NEUTRAL,
@@ -41,52 +43,52 @@ struct moveParams {
 
 class Cascade {
     public:
-        Cascade(pros::AbstractMotor& motorgroup);
+        explicit Cascade(pros::AbstractMotor& motorgroup);
 
-        void score(double height, const int timeout, const scoreParams params = {});
+        void score(double height, int timeout, scoreParams params = {});
         
-        void setZeroPos(const double inches = 0.0);
+        void setZeroPos(double inches = 0.0);
 
-        void move(const moveParams params = {});
+        void move(moveParams params = {});
 
         void brake();
 
-        const double getHeight();
+        double getHeight();
 
-        const int maxMotorSpeed();
+        int maxMotorSpeed();
 
-        const bool isOverheated();
+        bool isOverheated();
 
     private:
         pros::MotorGroup motors;
 
         static const int startingHeight;
 
-        static const int inchesToDegrees(const double inches);
+        static const int inchesToDegrees(double inches);
 
-        static const double degreesToInches(const double deg);
+        static const double degreesToInches(double deg);
 
         static const double perimeter;
 
-        void pid(const double target, const int maxSpeed, const int timeout);
+        void pid(double target, int maxSpeed, int timeout);
 };
 
 
 
 class Claw{
     public:
-        Claw(pros::adi::DigitalOut& pnuematic);
+        explicit Claw(pros::adi::DigitalOut& pnuematic);
 
         enum clawState {
             CLOSED = false,
             OPEN = true
         };
 
-        void setClaw(const clawState state);
+        void setClaw(clawState state);
 
-        const clawState getState();
+        clawState getState();
     private:
-        const pros::adi::DigitalOut piston;
+        pros::adi::DigitalOut piston;
         clawState currentClawState = CLOSED;
         
 };
@@ -102,19 +104,19 @@ class DistanceSensors {
             LEFT
         };
 
-        DistanceSensors(pros::Distance& f, pros::Distance& r, pros::Distance& b, pros::Distance& l);
+        explicit DistanceSensors(pros::Distance& f, pros::Distance& r, pros::Distance& b, pros::Distance& l);
 
         void findObject_fn();
 
-        void turnToFind(const float aproxTheta, const Dist side);
+        void turnToFind(float aproxTheta, Dist side);
 
-        lemlib::Pose rayCasting(const lemlib::Pose distPose, const bool ignoreError);
+        lemlib::Pose rayCasting(const lemlib::Pose& distPose, bool ignoreError = false);
     private:
         pros::Distance front;
         pros::Distance right;
         pros::Distance back;
         pros::Distance left;
-        Dist dir;
+        Dist dir = Dist::FRONT;
         bool objectDetected = false;
 };
 

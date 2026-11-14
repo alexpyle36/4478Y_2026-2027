@@ -14,8 +14,8 @@ using namespace pros;
 // and scoring reliability.
 bool autonIsRuning = false;
 
-void three_pin_match_auto(autonside side = right) {
-    if (side == right) {
+void three_pin_match_auto(const autonquadrant quadrant) {
+    if (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomRed) {
         // Alliance goal pin 1
         chassis.setPose(-9.5, 9, 0);
         cascade.score(6, 1000);
@@ -122,29 +122,75 @@ void three_pin_match_auto(autonside side = right) {
     }
 }
 
-void score_and_matchload_one_alliance(double scoreHeight, bool inHalfPins = false) {
+void score_and_matchload_one_alliance(const double scoreHeight, const bool inHalfPins, const autonquadrant quadrant, const double initialX, const double initialY, const double initialHeading) {
+    const double loweringHeight = 
+        inHalfPins 
+            ? scoreHeight - 1 
+            : scoreHeight - pinHeight;
+
+    const double xSign = 
+        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
+            ? 1 
+            : -1;
+    const double ySign = 
+        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::topRed) 
+            ? 1 
+            : -1;
+    const double headingOffset = 
+        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
+            ? 180 
+            : 360;
+
+    const double goalActualX = 47;
+    const double goalActualY = 23.5;
+    const double goalStopDist = 7.3125;
+    const double goalDX = goalActualX - initialX;
+    const double goalDY = goalActualY - initialY;
+    const double goalDistance = std::hypot(goalDX, goalDY);
+    const double goalXShift = (goalDX * (goalDistance - goalStopDist));
+    const double goalYShift = (goalDY * (goalDistance - goalStopDist));
+
+    const double matchloaderXShift = 5;
+
+
     cascade.score(scoreHeight, 1000, {.inHalfPins = inHalfPins, .goalType = Goal::ALLIANCE});
-    chassis.moveToPoint(48.982698, -30.538577, 1000);
+    chassis.moveToPoint((initialX + goalXShift) * xSign, (initialY + goalYShift) * ySign, 1000);
     chassis.waitUntilDone();
-    cascade.score(scoreHeight - 1, 1000, {.inHalfPins = inHalfPins, .goalType = Goal::ALLIANCE});
+    cascade.score(loweringHeight, 1000, {.inHalfPins = inHalfPins, .goalType = Goal::ALLIANCE});
     claw.setClaw(Claw::OPEN);
-    chassis.moveToPoint(57, -59, 1000, {.forwards = false});
+    chassis.moveToPoint(initialX * xSign, initialY * ySign, 1000, {.forwards = false});
     cascade.score(0, 1000);
-    chassis.turnToHeading(90, 1000);
-    chassis.moveToPoint(62, -59, 1000);
+    chassis.turnToHeading(headingOffset - 90, 1000);
+    chassis.moveToPoint((initialX + matchloaderXShift) * xSign, initialY * ySign, 1000);
     chassis.waitUntilDone();
     claw.setClaw(Claw::CLOSED);
     delay(200);
-    chassis.moveToPoint(57, -59, 1000, {.forwards = false});
-    chassis.turnToHeading(344.268, 1000);
+    chassis.moveToPoint(initialX * xSign, initialY * ySign, 1000, {.forwards = false});
+    chassis.turnToHeading(headingOffset - initialHeading * xSign, 1000);
 }
 
-void four_pin_auto() {
-    chassis.setPose(57, -59, 344.268);
-    score_and_matchload_one_alliance(1, true);
-    score_and_matchload_one_alliance(2, true);
-    score_and_matchload_one_alliance(4, true);
-    score_and_matchload_one_alliance(6, true);
+void four_pin_auto(const autonquadrant quadrant) {
+    const double initialX = 57;
+    const double initialY = 59;
+    const double initialHeading = 15.732;
+
+    const double xSign = 
+        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
+            ? 1 
+            : -1;
+    const double ySign = 
+        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::topRed) 
+            ? 1 
+            : -1;
+    const double headingOffset = 
+        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
+            ? 180 
+            : 360;
+    chassis.setPose(initialX * xSign, initialY * ySign, headingOffset - initialHeading * xSign);
+    score_and_matchload_one_alliance(1, true, quadrant, initialX, initialY, initialHeading);
+    score_and_matchload_one_alliance(2, true, quadrant, initialX, initialY, initialHeading);
+    score_and_matchload_one_alliance(4, true, quadrant, initialX, initialY, initialHeading);
+    score_and_matchload_one_alliance(6, true, quadrant, initialX, initialY, initialHeading);
 }
 
 /** Seven pins, 5 cups(1 preload and 5 matchloads), all yellow sides visible, 4 allaiance, 2 mid, toggle to red.
@@ -158,14 +204,14 @@ void four_pin_auto() {
 // to reveal motion or scoring inconsistencies.
 void seven_pin_skills_auto() {
     // Alliance goal pins 1-3 & Matchloader pins 1-2
-    three_pin_match_auto();
+    three_pin_match_auto(autonquadrant::topBlue);
     // Matchloader pin 3
     cascade.score(0, 1000);
     chassis.turnToHeading(180, 500);
     chassis.moveToPoint(-4, 4, 850);
     chassis.waitUntilDone();
     claw.setClaw(Claw::CLOSED);
-    chassis.setPose(chassis.getPose().x+2, 6, chassis.getPose().theta);
+    chassis.setPose(chassis.getPose().x + 2, 6, chassis.getPose().theta);
     delay(200);
     // Alliance goal pin 4
     chassis.moveToPoint(0, 20, 1000, {.forwards = false});
@@ -211,20 +257,19 @@ void AWPAuton() {
 // entry point to handle multiple strategies. In team terms: one function picks
 // the play, and the rest of the code does not need to know which autonomous was
 // chosen.
-void autonRoute(autonroute route, autonside side) {
+void autonRoute(autonroute route, autonquadrant quadrant) {
 	switch (route) {
-		case skills_seven_pin:
+		case autonroute::skills_seven_pin:
 			seven_pin_skills_auto();
 			break;
-		case match_three_pin:
-			if (side == right) three_pin_match_auto(right);
-			else three_pin_match_auto(left);
+		case autonroute::match_three_pin:
+			three_pin_match_auto(quadrant);
 			break;
-		case AWP:
+		case autonroute::AWP:
 			AWPAuton();
 			break;
-        case four_pin:
-            four_pin_auto();
+        case autonroute::four_pin:
+            four_pin_auto(quadrant);
             break;
 	};
 }

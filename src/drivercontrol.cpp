@@ -27,9 +27,9 @@ void buttons_fn() {
 	// Goal GoalType = Goal::ALLIANCE;
 	
 	while (true) {
-		bool buttonL1 = master.get_digital(E_CONTROLLER_DIGITAL_L1); // Bool for controller button "L1"
-		bool buttonR1 = master.get_digital(E_CONTROLLER_DIGITAL_R1); // Bool for controller button "L2"
-		bool buttonB = master.get_digital_new_press(E_CONTROLLER_DIGITAL_B); // Bool for controller button "B"
+		const bool buttonL1 = master.get_digital(E_CONTROLLER_DIGITAL_L1); // Bool for controller button "L1"
+		const bool buttonR1 = master.get_digital(E_CONTROLLER_DIGITAL_R1); // Bool for controller button "L2"
+		const bool buttonB = master.get_digital_new_press(E_CONTROLLER_DIGITAL_B); // Bool for controller button "B"
 		// bool buttonA = master.get_digital_new_press(E_CONTROLLER_DIGITAL_A); // Bool for controller button "A"
 
 		if (buttonB) claw.setClaw(claw.getState() == Claw::CLOSED ? Claw::OPEN : Claw::CLOSED);
@@ -69,9 +69,9 @@ Task buttons(buttons_fn);
 // velocity commands.
 void joysticks() {
 	// Left y axis controler position
-	int leftY = master.get_analog(E_CONTROLLER_ANALOG_LEFT_Y);
+	const int leftY = master.get_analog(E_CONTROLLER_ANALOG_LEFT_Y);
 	// Right y axis controler position
-	int rightY = master.get_analog(E_CONTROLLER_ANALOG_RIGHT_Y);
+	const int rightY = master.get_analog(E_CONTROLLER_ANALOG_RIGHT_Y);
 		
 	// Move the robot based of of inputs from the controlers left and right y axis position
 	chassis.tank(leftY, rightY);

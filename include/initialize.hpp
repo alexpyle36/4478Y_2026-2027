@@ -13,7 +13,7 @@ extern bool pidOn;
 extern const int maxTemp;
 
 // Shows or hides live PID error information for calibration/debugging.
-void pidErrorDisp(const double expectedTheta, const double expectedDist);
+void pidErrorDisp(double expectedTheta, double expectedDist);
 void pidErrorDisp();
 
 // Initial robot setup and sensor calibration routine.

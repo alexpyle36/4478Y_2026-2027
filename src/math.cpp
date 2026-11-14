@@ -14,6 +14,7 @@ using namespace pros;
 double wrap(const double a, const double min, const double max) {
 	if (a < min) return a + max;
 	else if (a >= max) return a - std::abs(max - min);
+	else return a;
 }
 
 // Wraps an angle in radians to (0, 2π).
@@ -26,6 +27,6 @@ double wrapDegrees(const double angle) {
    return wrap(angle, 0.0, 360);
 }
 
-const double mmToIn(const double a) {
+double mmToIn(const double a) {
 	return a / 25.4;
 }

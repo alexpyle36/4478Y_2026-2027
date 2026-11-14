@@ -11,5 +11,5 @@ enum PID {
 };
 
 // Runs a simple tuning routine to observe correction behavior for the given axis.
-void PID_tuning(const PID type, const double expected);
+void PID_tuning(PID type, double expected);
 
