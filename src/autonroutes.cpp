@@ -193,9 +193,9 @@ void four_pin_auto(const autonquadrant quadrant) {
     score_and_matchload_one_alliance(6, true, quadrant, initialX, initialY, initialHeading);
 }
 
-/** Seven pins, 5 cups(1 preload and 5 matchloads), all yellow sides visible, 4 allaiance, 2 mid, toggle to red.
+/** Seven pins, 5 cups(1 preload and 5 matchloads), all yellow sides visible, 4 allaiance, 2 mid
  * 
- * @brief 70 points total.
+ * 70 points total.
  */
 // Runs the long-form skills autonomous.
 // It builds on the match routine by continuing to score more goals and then
