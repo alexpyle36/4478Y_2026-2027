@@ -122,6 +122,9 @@ void three_pin_match_auto(const autonquadrant quadrant) {
     }
 }
 
+const double allaianceGoalActualX = 47;
+const double allaianceGoalActualY = 23.5;
+
 void score_and_matchload_one_alliance(const double scoreHeight, const bool inHalfPins, const autonquadrant quadrant, const double initialX, const double initialY, const double initialHeading) {
     const double loweringHeight = 
         inHalfPins 
@@ -141,8 +144,6 @@ void score_and_matchload_one_alliance(const double scoreHeight, const bool inHal
             ? 180 
             : 360;
 
-    const double allaianceGoalActualX = 47;
-    const double allaianceGoalActualY = 23.5;
     const double goalStopDist = 7.3125;
     const double goalDX = allaianceGoalActualX - initialX;
     const double goalDY = allaianceGoalActualY - initialY;
@@ -173,6 +174,8 @@ void score_and_matchload_one_alliance(const double scoreHeight, const bool inHal
 void four_pin_auto(const autonquadrant quadrant) {
     const double initialX = 57;
     const double initialY = 59;
+    
+
     const double initialHeading = 15.732;
 
     const double xSign = 
