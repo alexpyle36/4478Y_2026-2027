@@ -57,12 +57,6 @@ void buttons_fn() {
 	}
 }
 
-// Task for handling the controller buttons.
-// The 'buttons' task runs in the background so driver actions are always
-// monitored while the main loop is focused on drive motion. This keeps the
-// controls responsive without blocking the drivetrain loop.
-Task buttons(buttons_fn);
-
 // Converts the left and right stick values into tank-drive movement.
 // This is the standard teleop drive style used on a two-side drivetrain.
 // The driver gives left/right commands, and the robot mirrors that into wheel

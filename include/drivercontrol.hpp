@@ -12,5 +12,3 @@ void buttons_fn();
 
 // Converts controller stick inputs into tank-drive chassis commands.
 void joysticks();
-
-extern pros::Task buttons;

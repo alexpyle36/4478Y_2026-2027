@@ -15,9 +15,9 @@ const int maxTemp = 50;
 // It acts like a compact dashboard for the robot while a match or test is
 // running.
 void mainDisp_fn() {
-    int overheated = 0;
     float theta;
     while (true) {
+        int overheated = 0;
         theta = chassis.getPose().theta;
         theta = wrapDegrees(theta);
         lcd::print(1, "Theta: %.2f", theta);
@@ -43,7 +43,7 @@ void mainDisp_fn() {
                     break;
             }
         }
-        else if (!pidOn) master.print(2, 0, "X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+        else if (expectedHeading == 0 && expectedDistance == 0) master.print(2, 0, "X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
         delay(100);
     }
 }
@@ -60,34 +60,7 @@ void pidErrorDisp_fn() {
     while (true) {
         if (expectedHeading != 0) master.print(2, 0, "Theta Error: %.2f", chassis.getPose().theta - expectedHeading);
         if (expectedDistance != 0) master.print(2, 0, "Dist: %.2f", chassis.getPose().y);
-        delay(20);
-    }
-}
-
-Task mainDisp(mainDisp_fn);
-Task pidErrorDisp_task(pidErrorDisp_fn);
-
-bool pidOn = true;
-
-void pidErrorDisp(const double expectedTheta, const double expectedDist) {
-    expectedHeading = expectedTheta;
-    expectedDistance = expectedDist;
-    if (!pidOn) {
-        pidErrorDisp_task.resume();
-        pidOn = !pidOn;
-    } else {
-        pidErrorDisp_task.suspend();
-        pidOn = !pidOn;
-    }
-}
-
-void pidErrorDisp() {
-    if (!pidOn) {
-        pidErrorDisp_task.resume();
-        pidOn = !pidOn;
-    } else {
-        pidErrorDisp_task.suspend();
-        pidOn = !pidOn;
+        delay(100);
     }
 }
 
@@ -97,10 +70,8 @@ void pidErrorDisp() {
 // This is the routine that turns a fresh robot into a test-ready robot.
 void initialize_fn() {
     lcd::initialize();
-    buttons.suspend();
-    pidErrorDisp();
     chassis.calibrate(); // calibrate sensors
-    mainDisp.resume();
+    Task mainDisp(mainDisp_fn);
     claw.setClaw(Claw::CLOSED);
     //distanceSensors.rayCasting(chassis.getPose(), true);
     //ekfStart(); // start the EKF

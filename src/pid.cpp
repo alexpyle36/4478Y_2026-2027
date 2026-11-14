@@ -13,22 +13,24 @@ using namespace pros;
 // feedback without requiring a full debugging setup.
 void PID_tuning(const PID type, const double expected) {
 	chassis.setPose(0, 0, 0);
+	Task pidErrorDisp_task(pidErrorDisp_fn);
 	switch (type) {
 		case LATERAL:
-			pidErrorDisp(0, expected);
+			expectedDistance = expected;
     		chassis.moveToPoint(0, expected, 100000);
 			chassis.waitUntilDone();
 			delay(1000);
     		chassis.moveToPoint(0, expected, 100000, {.forwards = false});
 			chassis.waitUntilDone();
 			delay(1000);
-			pidErrorDisp();
+			pidErrorDisp_task.suspend();
 			break;
 		case ANGULAR:
-			pidErrorDisp(expected, 0);
+			expectedHeading = expected;
 			chassis.turnToHeading(expected, 100000, {.direction = lemlib::AngularDirection::CW_CLOCKWISE});
 			break;
 		case ALL:
+			expectedDistance = expected;
 			chassis.moveToPoint(0, expected, 100000);
 			chassis.turnToHeading(90, 100000);
 			chassis.moveToPoint(expected, expected, 100000);

@@ -93,7 +93,7 @@ void autonomous() {
 void opcontrol() {
 	autonIsRuning = false;
 	chassis.cancelMotion();
-	buttons.resume();
+	Task buttons(buttons_fn);
 	// Loops until broken by controller or competition control
 	while (true) {
 		joysticks();

@@ -34,7 +34,7 @@ const double pinHeight = 6.5;
 // Cascade class
 Cascade::Cascade(AbstractMotor& motorgroup) : motors(motorgroup) {}
 
-const int startingHeight = 2;
+const int Cascade::startingHeight = 2;
 
 const double Cascade::perimeter = ((0.164 * M_PI) + (((31.0 / 36.0) - 0.164) * 4)) / 1.5;
 
@@ -75,9 +75,11 @@ void Cascade::pid(const double target, const int maxSpeed, const int timeout) {
 		const double error = target - getHeight();
 		if (std::abs(error) <= 0.1) {
 			brake();
+			break;
 		}
 		if (pros::millis() - startTime >= static_cast<std::uint32_t>(timeout)) {
 			brake();
+			break;
 		}
 
 		const double outputInchesPerSecond = pid.update(static_cast<float>(error));
@@ -142,8 +144,8 @@ double Cascade::getHeight() {
 	for (const auto& motor : motors.get_position_all()) {
 		totalPos += motor;
 	}
-	const double averagePos = (totalPos / motors.size()) + startingHeight;
-	return degreesToInches(averagePos);
+	const double averagePos = (totalPos / motors.size());
+	return degreesToInches(averagePos) + startingHeight;
 }
 
 bool Cascade::isOverheated() {

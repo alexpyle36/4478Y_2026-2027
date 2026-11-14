@@ -6,15 +6,14 @@
 
 
 extern pros::Task mainDisp;
-extern pros::Task pidErrorDisp_task;
-
-extern bool pidOn;
 
 extern const int maxTemp;
 
 // Shows or hides live PID error information for calibration/debugging.
-void pidErrorDisp(double expectedTheta, double expectedDist);
-void pidErrorDisp();
+extern double expectedHeading;
+extern double expectedDistance;
+
+void pidErrorDisp_fn();
 
 // Initial robot setup and sensor calibration routine.
 void initialize_fn();

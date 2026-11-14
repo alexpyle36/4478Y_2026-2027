@@ -147,8 +147,8 @@ void score_and_matchload_one_alliance(const double scoreHeight, const bool inHal
     const double goalDX = goalActualX - initialX;
     const double goalDY = goalActualY - initialY;
     const double goalDistance = std::hypot(goalDX, goalDY);
-    const double goalXShift = (goalDX * (goalDistance - goalStopDist));
-    const double goalYShift = (goalDY * (goalDistance - goalStopDist));
+    const double goalXShift = (goalDX * (goalDistance - goalStopDist) / goalDistance);
+    const double goalYShift = (goalDY * (goalDistance - goalStopDist) / goalDistance);
 
     const double matchloaderXShift = 5;
 
