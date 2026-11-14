@@ -145,9 +145,6 @@ void score_and_matchload_one_alliance(const double scoreHeight, const bool inHal
             : 360;
 
     const double goalStopDist = 7.3125;
-    const double goalDX = allaianceGoalActualX - initialX;
-    const double goalDY = allaianceGoalActualY - initialY;
-    const double goalDistance = std::hypot(goalDX, goalDY);
     const double goalTotalDistance = goalDistance - goalStopDist;
     const double goalXShift = (goalDX * (goalDistance - goalStopDist) / goalDistance);
     const double goalYShift = (goalDY * (goalDistance - goalStopDist) / goalDistance);
@@ -175,8 +172,13 @@ void four_pin_auto(const autonquadrant quadrant) {
     const double initialX = 57;
     const double initialY = 59;
     
+    const double goalDX = allaianceGoalActualX - initialX;
+    const double goalDY = allaianceGoalActualY - initialY;
+    const double goalDistance = std::hypot(goalDX, goalDY);
 
-    const double initialHeading = 15.732;
+    //15.732
+
+    const double initialHeading = ;
 
     const double xSign = 
         (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
