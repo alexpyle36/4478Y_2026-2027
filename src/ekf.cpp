@@ -8,6 +8,12 @@
 
 Ekf poseEkf;
 
+namespace {
+double wrapSignedRadians(double angle) {
+   return std::atan2(std::sin(angle), std::cos(angle));
+}
+} // namespace
+
 // Constructor: initialize the filter with the current pose and starting
 // uncertainty. Lower variances mean "we trust this estimate more". This is
 // where the filter begins life with a pose and a confidence level for that pose.
@@ -104,7 +110,7 @@ void Ekf::updateScalarMeasurement(std::size_t stateIndex, double measurement,
                                  double variance) {
    // Innovation: how wrong was the filter's guess? (heading wraps at +-pi)
    const double innovation =
-       stateIndex == 2 ? wrapRadians(measurement - state[stateIndex])
+       stateIndex == 2 ? wrapSignedRadians(measurement - state[stateIndex])
                        : measurement - state[stateIndex];
    lastInnovation[stateIndex] = innovation; // saved for the debug display
 
@@ -153,10 +159,11 @@ void ekf_fn() {
    while (true) {
        lemlib::Pose now = chassis.getPose();
 
-       // Turn since last tick (degrees, wrapped so 359 -> 1 counts as +2).
-       const double turnDegrees = wrap(now.theta - last.theta, 0.0, 360.0);
+       // Use the shortest signed turn so crossings in either direction stay small.
+       const double turnRadians = wrapSignedRadians(
+           (now.theta - last.theta) * M_PI / 180.0);
        const double midHeadingRadians =
-           lemlib::degToRad((last.theta + turnDegrees / 2.0));
+           last.theta * M_PI / 180.0 + turnRadians / 2.0;
 
        // Distance moved along the robot's heading (negative when backing up).
        const double dx = now.x - last.x;
@@ -166,8 +173,7 @@ void ekf_fn() {
 
        // Starting variances: ~0.2 in of drift growth per second driving,
        // ~0.6 degrees of heading growth per second. Tune these later.
-       poseEkf.predict(forward, lemlib::degToRad(turnDegrees), 0.0004,
-                       0.000001);
+       poseEkf.predict(forward, turnRadians, 0.0004, 0.000001);
 
        last = now;
        pros::delay(10);
