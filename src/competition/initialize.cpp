@@ -1,19 +1,20 @@
-// TEAM: Startup and debug dashboard.
-// This file prepares the robot for use and starts the live telemetry that helps
-// operators and programmers monitor the robot during testing.
-// TECH: It includes sensor calibration, task startup, and LCD/console output for
-// debugging motion, temperature, and pose-related behavior.
-#include "devices.hpp" // IWYU pragma: keep
+/**
+ * @file initialize.cpp
+ * @brief Startup sequence and operator-facing telemetry tasks.
+ */
+#include "4478Y/api.hpp" // IWYU pragma: keep
 
 using namespace pros;
 
+/** Temperature threshold used to flag overheated subsystems. */
 const int maxTemp = 50;
 
-// Prints live robot telemetry to the LCD display.
-// This is mainly used during testing and debugging so the operator can see
-// orientation, drivetrain motion, and motor health without a laptop.
-// It acts like a compact dashboard for the robot while a match or test is
-// running.
+/**
+ * @brief Report chassis heading, pose, and subsystem temperatures.
+ *
+ * Runs continuously as a background task. Autonomous mode suppresses the
+ * temperature status text so it does not overwrite the pose display.
+ */
 void mainDisp_fn() {
     float theta;
     while (true) {
@@ -48,14 +49,11 @@ void mainDisp_fn() {
     }
 }
 
+/** Setpoints consumed by the PID tuning telemetry task; zero disables a readout. */
 double expectedHeading = 0;
 double expectedDistance = 0;
 
-// Debug output for tracking position/heading error during tuning.
-// This is useful when verifying that the motor controllers are moving the robot
-// toward the expected target and not drifting off course. During testing, this
-// is the quickest way to see whether the robot is tracking the desired target or
-// correcting in the wrong direction.
+/** Continuously display current heading and distance against tuning setpoints. */
 void pidErrorDisp_fn() {
     while (true) {
         if (expectedHeading != 0) master.print(2, 0, "Theta Error: %.2f", chassis.getPose().theta - expectedHeading);
@@ -64,15 +62,14 @@ void pidErrorDisp_fn() {
     }
 }
 
-// Performs the robot's startup setup sequence.
-// It initializes the display, pauses non-essential tasks, calibrates the chassis,
-// and starts the main telemetry loop before enabling competition behaviors.
-// This is the routine that turns a fresh robot into a test-ready robot.
+/**
+ * @brief Initialize the LCD, calibrate the chassis, and configure startup devices.
+ *
+ * Starts the telemetry task after display and chassis initialization.
+ */
 void initialize_fn() {
     lcd::initialize();
-    chassis.calibrate(); // calibrate sensors
+    chassis.calibrate();
     Task mainDisp(mainDisp_fn);
     claw.setClaw(Claw::CLOSED);
-    //distanceSensors.rayCasting(chassis.getPose(), true);
-    //ekfStart(); // start the EKF
 }

@@ -1,29 +1,29 @@
-// TEAM: State estimation for better localization.
-// This filter helps the robot maintain a smoother and more reliable pose estimate
-// by combining useful motion information with sensor updates.
-// TECH: The file implements an EKF with a 3-state model for x, y, and heading,
-// including prediction and measurement update math using covariance and Kalman gain.
-#include "devices.hpp" // IWYU pragma: keep
-#include "ekf.hpp" // IWYU pragma: keep
+/**
+ * @file ekf.cpp
+ * @brief Three-state extended Kalman filter for planar robot localization.
+ *
+ * The state is (x, y, heading); position is measured in inches and heading is
+ * stored internally in radians.
+ */
+#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "4478Y/localization/ekf.hpp" // IWYU pragma: keep
 
 Ekf poseEkf;
 
 namespace {
+/** Wrap a radian error to the shortest signed angular difference. */
 double wrapSignedRadians(double angle) {
 	return std::atan2(std::sin(angle), std::cos(angle));
 }
 } // namespace
 
-// Constructor: initialize the filter with the current pose and starting
-// uncertainty. Lower variances mean "we trust this estimate more". This is
-// where the filter begins life with a pose and a confidence level for that pose.
+/** Initialize the filter state and its diagonal covariance. */
 Ekf::Ekf(lemlib::Pose initialPose, double initialPositionVariance,
 	double initialHeadingVariance) {
 	reset(initialPose, initialPositionVariance, initialHeadingVariance);
 }
 
-// Resets the filter to a known pose and resets the covariance matrix to the
-// starting uncertainty values.
+/** Reset pose, covariance, and innovation history to the supplied conditions. */
 void Ekf::reset(lemlib::Pose pose, double positionVariance,
 	double headingVariance) {
 	state = {pose.x, pose.y, wrapRadians(lemlib::degToRad(pose.theta))};
@@ -34,12 +34,12 @@ void Ekf::reset(lemlib::Pose pose, double positionVariance,
 	lastInnovation = {};
 }
 
-// Heading convention matches LemLib: 0 = +y (up the field), clockwise positive.
-// So moving forward changes x by sin(heading) and y by cos(heading).
-// Predicts the robot pose after a motion command.
-// This step takes the last known pose, applies the expected movement, and bumps
-// the uncertainty up a little because the real robot may not perfectly match the
-// model.
+/**
+ * @brief Propagate the pose and covariance through a forward/turn motion.
+ *
+ * LemLib heading convention is used: zero points along +y and increases
+ * clockwise. Process variances model uncertainty accumulated during motion.
+ */
 void Ekf::predict(double forwardDistance, double turnRadians,
 	double positionProcessVariance,
 	double headingProcessVariance) {
@@ -51,13 +51,12 @@ void Ekf::predict(double forwardDistance, double turnRadians,
 	state[1] += forwardDistance * cosHeading;
 	state[2] = wrapRadians(state[2] + turnRadians);
 
-	// Jacobian of the motion model: how a small heading error turns into
-	// x and y error. d(x)/d(heading) = d*cos, d(y)/d(heading) = -d*sin.
+	// Linearize the motion model around the midpoint heading.
 	const Matrix3 jacobian = {{{1.0, 0.0,  forwardDistance * cosHeading},
 		{0.0, 1.0, -forwardDistance * sinHeading},
 		{0.0, 0.0, 1.0}}};
 
-	// predictedCovariance = J * P * J^T
+	// Propagate covariance as J * P * J^T.
 	Matrix3 predictedCovariance{};
 	for (std::size_t row = 0; row < 3; ++row) {
 		for (std::size_t column = 0; column < 3; ++column) {
@@ -71,13 +70,14 @@ void Ekf::predict(double forwardDistance, double turnRadians,
 		}
 	}
 
-	// Process noise: extra doubt added because odometry isn't perfect.
+	// Add motion-model uncertainty to each state dimension.
 	predictedCovariance[0][0] += positionProcessVariance;
 	predictedCovariance[1][1] += positionProcessVariance;
 	predictedCovariance[2][2] += headingProcessVariance;
 	covariance = predictedCovariance;
 }
 
+/** Apply an MCL pose as a measurement update. */
 void Ekf::updateMclPose(lemlib::Pose measuredPose,
 	double positionMeasurementVariance,
 	double headingMeasurementVariance) {
@@ -85,6 +85,7 @@ void Ekf::updateMclPose(lemlib::Pose measuredPose,
 		headingMeasurementVariance);
 }
 
+/** Apply a distance-sensor ray-casting pose as a measurement update. */
 void Ekf::updateRayCastingPose(lemlib::Pose measuredPose,
 	double positionMeasurementVariance,
 	double headingMeasurementVariance) {
@@ -92,10 +93,12 @@ void Ekf::updateRayCastingPose(lemlib::Pose measuredPose,
 		headingMeasurementVariance);
 }
 
-// Applies a measurement update from a sensor or localization source.
-// The filter compares the measured pose with the current estimate, then adjusts
-// the estimate using the Kalman gain so the robot trusts the measurement more
-// when the sensor is reliable.
+/**
+ * @brief Fuse x, y, and heading measurements in sequence.
+ * @param measuredPose Observation in inches and degrees.
+ * @param positionMeasurementVariance Measurement variance for x and y.
+ * @param headingMeasurementVariance Heading measurement variance in square radians.
+ */
 void Ekf::updatePose(lemlib::Pose measuredPose,
 	double positionMeasurementVariance,
 	double headingMeasurementVariance) {
@@ -106,25 +109,26 @@ void Ekf::updatePose(lemlib::Pose measuredPose,
 	state[2] = wrapRadians(state[2]);
 }
 
+/** Perform a scalar Kalman update for one state component. */
 void Ekf::updateScalarMeasurement(std::size_t stateIndex, double measurement,
 	double variance) {
-	// Innovation: how wrong was the filter's guess? (heading wraps at +-pi)
+	// Use the shortest signed angular difference for heading innovations.
 	const double innovation =
 		stateIndex == 2 ? wrapSignedRadians(measurement - state[stateIndex])
 		: measurement - state[stateIndex];
-	lastInnovation[stateIndex] = innovation; // saved for the debug display
+	lastInnovation[stateIndex] = innovation; // Preserve the residual for diagnostics.
 
 	const double innovationVariance =
 		covariance[stateIndex][stateIndex] + variance;
 
-	// Kalman gain: how much to trust the measurement, per state variable.
+	// Compute how each state component responds to this measurement.
 	std::array<double, 3> kalmanGain{};
 	for (std::size_t i = 0; i < 3; ++i) {
 		kalmanGain[i] = covariance[i][stateIndex] / innovationVariance;
 		state[i] += kalmanGain[i] * innovation;
 	}
 
-	// Uncertainty shrinks after absorbing a measurement.
+	// Reduce covariance after incorporating the observation.
 	Matrix3 updatedCovariance = covariance;
 	for (std::size_t row = 0; row < 3; ++row) {
 		for (std::size_t column = 0; column < 3; ++column) {
@@ -133,7 +137,7 @@ void Ekf::updateScalarMeasurement(std::size_t stateIndex, double measurement,
 		}
 	}
 
-	// Clean up tiny floating-point asymmetries.
+	// Restore covariance symmetry after floating-point updates.
 	for (std::size_t row = 0; row < 3; ++row) {
 		for (std::size_t column = row + 1; column < 3; ++column) {
 			const double average =
@@ -147,32 +151,31 @@ void Ekf::updateScalarMeasurement(std::size_t stateIndex, double measurement,
 	covariance = updatedCovariance;
 }
 
+/** @return Current filtered pose, with heading converted to degrees. */
 lemlib::Pose Ekf::getPose() const {
 	return lemlib::Pose(state[0], state[1], lemlib::radToDeg(state[2]));
 }
 
 namespace {
-// Feeds the EKF's predict step using LemLib's odometry: every 10 ms, work out
-// how far the robot moved and turned since the last tick.
+/** Background task that feeds chassis odometry into the EKF prediction step. */
 void ekf_fn() {
 	lemlib::Pose last = chassis.getPose();
 	while (true) {
 		lemlib::Pose now = chassis.getPose();
 
-		// Use the shortest signed turn so crossings in either direction stay small.
+		// Use the shortest signed turn across the 0/360-degree boundary.
 		const double turnRadians = wrapSignedRadians(
 			(now.theta - last.theta) * M_PI / 180.0);
 		const double midHeadingRadians =
 			last.theta * M_PI / 180.0 + turnRadians / 2.0;
 
-		// Distance moved along the robot's heading (negative when backing up).
+		// Project field displacement onto the robot's midpoint forward axis.
 		const double dx = now.x - last.x;
 		const double dy = now.y - last.y;
 		const double forward = dx * std::sin(midHeadingRadians) +
 			dy * std::cos(midHeadingRadians);
 
-		// Starting variances: ~0.2 in of drift growth per second driving,
-		// ~0.6 degrees of heading growth per second. Tune these later.
+		// Process-noise values are per update and should be tuned empirically.
 		poseEkf.predict(forward, turnRadians, 0.0004, 0.000001);
 
 		last = now;
@@ -181,10 +184,11 @@ void ekf_fn() {
 }
 } // namespace
 
-// Call once from initialize, AFTER chassis.calibrate().
-// Starts the EKF state after the chassis has been calibrated.
-// This should be called once during initialization so the filter begins from the
-// robot's real current pose.
+/**
+ * @brief Reset the shared filter from the calibrated chassis pose.
+ *
+ * Call once after chassis calibration and before consuming the EKF estimate.
+ */
 void ekfStart() {
 	poseEkf.reset(chassis.getPose(), 0.25, 0.0012);
 }

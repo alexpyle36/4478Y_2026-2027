@@ -1,0 +1,75 @@
+/**
+ * @file devices.cpp
+ * @brief Hardware instances and implementations of robot subsystems.
+ */
+#include "4478Y/api.hpp" // IWYU pragma: keep
+
+using namespace pros;
+
+/** Competition controller. */
+Controller master(E_CONTROLLER_MASTER);
+/** Left and right drivetrain motor groups. */
+MotorGroup left_mg({-11, -12}, MotorGearset::blue);
+MotorGroup right_mg({19, 20}, MotorGearset::blue);
+/** Physical drivetrain dimensions and motor configuration. */
+lemlib::Drivetrain drivetrainSettings(&left_mg,
+							  &right_mg,
+							  11.5, // temporary 
+							  lemlib::Omniwheel::NEW_325,
+							  450,
+							  2 // temporary
+);
+/** Chassis inertial sensor. */
+Imu imu(15);
+/** Pneumatic output and high-level claw interface. */
+adi::DigitalOut clawADI('A');
+Claw claw(clawADI);
+/** Four field-facing distance sensors and their shared interface. */
+Distance front_sensor(13);
+Distance right_sensor(14);
+Distance back_sensor(16);
+Distance left_sensor(17);
+DistanceSensors distanceSensors(front_sensor, right_sensor, back_sensor, left_sensor);
+/** Horizontal odometry sensor, cascade motor group, and lift controller. */
+Rotation horizontal_sensor(5);
+MotorGroup cascadeMotorGroup({1, -2, 9, -10}, MotorGearset::green);
+Cascade cascade(cascadeMotorGroup);
+/** LemLib tracking-wheel and odometry configuration. */
+lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_sensor, lemlib::Omniwheel::NEW_2, 0.5);
+lemlib::OdomSensors odomSensors(nullptr,
+								nullptr,
+								&horizontal_tracking_wheel,
+								nullptr,
+								&imu
+);
+
+/** Chassis lateral and angular feedback-controller settings. */
+lemlib::ControllerSettings lateral_controller(10, // Best working value: 12
+											  0, // Best working value: 0
+											  3.95, // Best working value: 3.95
+											  0, // Best working value: 3
+											  0, // Best working value: 1
+											  0, // Best working value: 100
+											  0, // Best working value: 3
+											  0, // Best working value: 500
+											  0 // Best working value: 20
+);
+lemlib::ControllerSettings angular_controller(2.35, // Best working value: 2.35
+											  0, // Best working value: 0
+											  19.0, // Best working value: 19
+											  0,
+											  1,
+											  100,
+											  3,
+											  500,
+											  0
+);
+
+/** Shared chassis controller used by autonomous and driver-control routines. */
+lemlib::Chassis chassis(drivetrainSettings,
+						lateral_controller,
+						angular_controller,
+						odomSensors,
+						&throttle_curve,
+						&steer_curve
+);

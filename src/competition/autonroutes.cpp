@@ -1,19 +1,24 @@
-// TEAM: Autonomous playbook for the robot.
-// These routines define the robot's match and skills strategies. They describe
-// the sequence of actions the robot performs without driver input to score points.
-// TECH: This file chains movement calls, lift actions, and claw state changes to
-// execute a scripted autonomous plan.
-#include "devices.hpp" // IWYU pragma: keep
+/**
+ * @file autonroutes.cpp
+ * @brief Autonomous route sequences and route selection.
+ *
+ * Field positions are expressed in inches and use LemLib's field coordinate
+ * convention. Quadrant-specific routes mirror these base coordinates.
+ */
+#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "lemlib/util.hpp"
 
 using namespace pros;
 
-// Executes the standard 3-pin match autonomous routine.
-// The robot scores the alliance goal, moves to a pickup position, grabs a
-// matchload, and then returns to score again on the same side of the field.
-// This is the simplest repeatable route and is the baseline for testing drive
-// and scoring reliability.
+/** Tracks whether autonomous execution is active for telemetry. */
 bool autonIsRuning = false;
 
+/**
+ * @brief Run the three-pin match route for the selected quadrant.
+ *
+ * The two branches use mirrored field paths while preserving the same sequence:
+ * score an alliance goal, collect matchloads, and return to score.
+ */
 void three_pin_match_auto(const autonquadrant quadrant) {
     if (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomRed) {
         // Alliance goal pin 1
@@ -122,9 +127,19 @@ void three_pin_match_auto(const autonquadrant quadrant) {
     }
 }
 
-const double allaianceGoalActualX = 47;
-const double allaianceGoalActualY = 23.5;
+/** Alliance-goal reference coordinates used by the four-pin route, in inches. */
+const double allaianceGoalCenterX = 47;
+const double allaianceGoalCenterY = 23.5;
 
+/**
+ * @brief Score one alliance goal and collect the adjacent matchload.
+ * @param scoreHeight Requested lift height for the scoring action.
+ * @param inHalfPins Whether lift heights are expressed in half-pin units.
+ * @param quadrant Field quadrant used to mirror route coordinates.
+ * @param initialX Base starting x-coordinate before quadrant mirroring.
+ * @param initialY Base starting y-coordinate before quadrant mirroring.
+ * @param initialHeading Heading offset used when restoring the starting angle.
+ */
 void score_and_matchload_one_alliance(const double scoreHeight, const bool inHalfPins, const autonquadrant quadrant, const double initialX, const double initialY, const double initialHeading) {
     const double loweringHeight = 
         inHalfPins 
@@ -144,13 +159,18 @@ void score_and_matchload_one_alliance(const double scoreHeight, const bool inHal
             ? 180 
             : 360;
 
+    // Scale the start-to-goal vector so the waypoint stops short of the goal.
     const double goalStopDist = 7.3125;
+    const double goalDX = allaianceGoalCenterX - initialX;
+    const double goalDY = allaianceGoalCenterY - initialY;
+    const double goalDistance = std::hypot(goalDX, goalDY);
     const double goalTotalDistance = goalDistance - goalStopDist;
-    const double goalXShift = (goalDX * (goalDistance - goalStopDist) / goalDistance);
-    const double goalYShift = (goalDY * (goalDistance - goalStopDist) / goalDistance);
+    const double goalDistScale = goalTotalDistance / goalDistance;
+    const double goalXShift = goalDX * goalDistScale;
+    const double goalYShift = goalDY * goalDistScale;
 
+    // Offset from the start pose to reach the matchloader approach point.
     const double matchloaderXShift = 5;
-
 
     cascade.score(scoreHeight, 1000, {.inHalfPins = inHalfPins, .goalType = Goal::ALLIANCE});
     chassis.moveToPoint((initialX + goalXShift) * xSign, (initialY + goalYShift) * ySign, 1000);
@@ -168,17 +188,21 @@ void score_and_matchload_one_alliance(const double scoreHeight, const bool inHal
     chassis.turnToHeading(headingOffset - initialHeading * xSign, 1000);
 }
 
+/**
+ * @brief Run four alliance-goal scoring cycles from the selected quadrant.
+ *
+ * Base coordinates and the heading offset are calculated once, then reused by
+ * each score-and-matchload cycle.
+ */
 void four_pin_auto(const autonquadrant quadrant) {
     const double initialX = 57;
     const double initialY = 59;
     
-    const double goalDX = allaianceGoalActualX - initialX;
-    const double goalDY = allaianceGoalActualY - initialY;
-    const double goalDistance = std::hypot(goalDX, goalDY);
+    const double goalDX = initialX - allaianceGoalCenterX;
+    const double goalDY = initialY - allaianceGoalCenterY;
 
-    //15.732
-
-    const double initialHeading = ;
+    // Derive the angular offset from the initial-to-goal coordinate differences.
+    const double initialHeading = lemlib::radToDeg(std::atan2(goalDY, goalDX));
 
     const double xSign = 
         (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
@@ -199,19 +223,14 @@ void four_pin_auto(const autonquadrant quadrant) {
     score_and_matchload_one_alliance(6, true, quadrant, initialX, initialY, initialHeading);
 }
 
-/** Seven pins, 5 cups(1 preload and 5 matchloads), all yellow sides visible, 4 allaiance, 2 mid, toggle to red.
- * @brief a brief statement explaining what the code does
- * @param xparam the x param
- * @param yparam the y param
- * @param zparam the z param
+/**
+ * @brief Run the seven-pin skills route.
+ *
+ * Executes the three-pin routine, collects additional matchloads, and finishes
+ * by approaching a middle-field goal.
  */
-// Runs the long-form skills autonomous.
-// It builds on the match routine by continuing to score more goals and then
-// driving to a middle objective for the final high-value pickup.
-// This is the full-field skills route: longer, more aggressive, and more likely
-// to reveal motion or scoring inconsistencies.
 void seven_pin_skills_auto() {
-    // Alliance goal pins 1-3 & Matchloader pins 1-2
+    // Complete the opening three-goal and two-matchload sequence.
     three_pin_match_auto(autonquadrant::topBlue);
     // Matchloader pin 3
     cascade.score(0, 1000);
@@ -252,19 +271,16 @@ void seven_pin_skills_auto() {
     delay(100);
 }
 
-// Placeholder autonomous route for an AWP-style strategy.
-// This is intentionally incomplete and should be implemented once the field
-// approach and scoring sequence are validated. It exists as a named strategy
-// hook so we can add it later without changing the main dispatch logic.
+/** Placeholder entry point for the autonomous-win-point strategy. */
 void AWPAuton() {
     
 }
 
-// Dispatches the selected autonomous routine based on the route enum.
-// This keeps the rest of the robot code simple and allows the same autonomous
-// entry point to handle multiple strategies. In team terms: one function picks
-// the play, and the rest of the code does not need to know which autonomous was
-// chosen.
+/**
+ * @brief Dispatch the selected autonomous strategy.
+ * @param route Strategy identifier.
+ * @param quadrant Starting quadrant used by quadrant-aware routes.
+ */
 void autonRoute(autonroute route, autonquadrant quadrant) {
 	switch (route) {
 		case autonroute::skills_seven_pin:

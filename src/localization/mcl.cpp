@@ -1,19 +1,18 @@
-// TEAM: Experimental localization approach.
-// This file explores a particle-filter method for estimating the robot's pose on
-// the field. It is a concept for how the robot could reason about uncertainty and
-// choose the most likely field position.
-// TECH: This is a Monte Carlo localization prototype using a particle cloud, a
-// weight update step, and filtering logic for valid positions.
-#include "devices.hpp" // IWYU pragma: keep
+/**
+ * @file mcl.cpp
+ * @brief Particle-filter localization utilities and update pipeline.
+ *
+ * Each particle represents a candidate field pose with an associated weight.
+ */
+#include "4478Y/api.hpp" // IWYU pragma: keep
 #include "lemlib/pose.hpp"
 #include "lemlib/util.hpp"
-#include "math.hpp"
+#include "4478Y/misc/math.hpp"
 #include <algorithm>
 #include <random>
 #include <vector>
 
-// Create an initial particle cloud of size N.
-// The robot starts at the origin with a very small weight so it can be updated later.
+/** Create `N` zero-pose particles with a small initial weight. */
 std::vector<Particle> spawner(const int N) {
     std::vector<Particle> particle;
     particle.reserve(N);
@@ -28,8 +27,7 @@ std::vector<Particle> spawner(const int N) {
     return particle;
 }
 
-// Generate a random starting cloud across the field.
-// Each particle is scattered across the arena and assigned a random heading.
+/** Generate an initial particle cloud uniformly across the field and heading. */
 std::vector<Particle> generator() {
     std::mt19937 randGen(pros::millis()); 
     std::uniform_real_distribution<double> randLoc(-72.0, 72.0);
@@ -43,8 +41,12 @@ std::vector<Particle> generator() {
     return particle;
 }
 
-// Apply a pose delta to every particle so the cloud tracks robot motion.
-// This is the prediction step of the particle filter.
+/**
+ * @brief Propagate every particle by the measured pose delta plus motion noise.
+ * @param particle Particle cloud to update in place.
+ * @param ΔPose Odometry-derived change in x, y, and heading.
+ * @return Updated particle cloud.
+ */
 std::vector<Particle> teleport(std::vector<Particle>& particle, const deltaPose ΔPose) {
     std::mt19937 randGen(pros::millis()); 
     std::normal_distribution<double> linNoise(0.0, 0.15);
@@ -58,8 +60,10 @@ std::vector<Particle> teleport(std::vector<Particle>& particle, const deltaPose 
     return particle;
 }
 
-// Remove particles that are outside the valid field bounds.
-// This acts like a basic confidence gate before weighting the remaining hypotheses.
+/**
+ * @brief Remove particles outside the field bounds.
+ * @return Valid particles, or a newly generated cloud if none survive.
+ */
 std::vector<Particle> filter(const std::vector<Particle>& particle) {
     std::vector<Particle> valid_particle;
     valid_particle.reserve(particle.size());
@@ -68,12 +72,15 @@ std::vector<Particle> filter(const std::vector<Particle>& particle) {
             valid_particle.emplace_back(p);
         }
     }
-    if (valid_particle.empty()) return generator(); // Respawn cloud across the field if completely lost
+    if (valid_particle.empty()) return generator();
     return valid_particle;
 }
 
-// Normalize the weights of the surviving particles.
-// If the total weight is large enough, each particle is rescaled and inverted.
+/**
+ * @brief Normalize particle weights when their sum exceeds the small-value guard.
+ * @param particle Cloud whose weights are normalized in place.
+ * @return The same cloud with normalized weights when normalization is applied.
+ */
 std::vector<Particle> normalizer(std::vector<Particle>& particle) {
     double weightSum = 0.0;
     for (const auto& p : particle) {
@@ -87,16 +94,18 @@ std::vector<Particle> normalizer(std::vector<Particle>& particle) {
     return particle;
 }
 
-// Sort particles by confidence so the best hypotheses are placed first.
-// Higher weights represent more likely matches to the observed robot pose.
+/** Sort particles in descending order of weight. */
 void particle_sort(std::vector<Particle>& particle) {
     std::sort(particle.begin(), particle.end(), [](const Particle& a, const Particle& b) {
         return a.weight > b.weight;
     });
 }
 
-// Simple placeholder resampling routine.
-// Right now it copies the strongest particle into a new cloud of fixed size.
+/**
+ * @brief Construct a fixed-size particle cloud by selecting from the input.
+ * @param old_cloud Source candidates and weights.
+ * @return A new cloud containing 500 selected particles.
+ */
 std::vector<Particle> resample(const std::vector<Particle>& old_cloud) {
     std::mt19937 randGen(pros::millis());
     std::uniform_real_distribution<double> weightWheel(0.0, 1.0);
@@ -116,8 +125,11 @@ std::vector<Particle> resample(const std::vector<Particle>& old_cloud) {
     return new_cloud;
 }
 
-// Compute the pose error between the measured robot pose and each particle.
-// The result is a vector of relative offsets for x, y, and theta.
+/**
+ * @brief Compute the signed pose delta between two observations.
+ * @param raycastingPose Current sensor-derived pose.
+ * @param lastRaycastingPose Previous sensor-derived pose.
+ */
 deltaPose poseError(const lemlib::Pose raycastingPose, const lemlib::Pose lastRaycastingPose) {
     deltaPose ΔPose;
     ΔPose.x = raycastingPose.x - lastRaycastingPose.x;
@@ -126,8 +138,12 @@ deltaPose poseError(const lemlib::Pose raycastingPose, const lemlib::Pose lastRa
     return ΔPose;
 }
 
-// Recalculate each particle's weight based on how far it is from the robot's measured pose.
-// Larger linear error and heading error change the confidence score.
+/**
+ * @brief Assign likelihood weights using position and heading error.
+ * @param particle Cloud whose weights are replaced.
+ * @param raycastingPose Sensor-derived pose observation.
+ * @return The updated cloud.
+ */
 std::vector<Particle> weigh(std::vector<Particle>& particle, const lemlib::Pose raycastingPose) {
     const double linSigma = 2.0;
     const double thetaSigma = 8.0;
@@ -140,6 +156,11 @@ std::vector<Particle> weigh(std::vector<Particle>& particle, const lemlib::Pose 
     return particle;
 }
 
+/**
+ * @brief Compute the weighted mean position and circular mean heading.
+ * @param particle Weighted candidate poses.
+ * @return Estimated pose; returns the unnormalized weighted sums if total weight is zero.
+ */
 lemlib::Pose estimatePose(const std::vector<Particle>& particle) {
     double x = 0.0;
     double y = 0.0;
@@ -162,12 +183,17 @@ lemlib::Pose estimatePose(const std::vector<Particle>& particle) {
     return {static_cast<float>(x / totalWeight), static_cast<float>(y / totalWeight), static_cast<float>(finalTheta)};
 }
 
-// Full Monte Carlo localization update pipeline.
-// 1. Compare each particle to the current pose estimate.
-// 2. Move particles using odometry.
-// 3. Drop impossible particles.
-// 4. Re-weight them relative to the measurement.
-// 5. Sort by confidence for the next cycle.
+/**
+ * @brief Run one particle-filter localization update.
+ *
+ * Applies odometry propagation, field-bound filtering, measurement weighting,
+ * normalization, sorting, and resampling before returning the pose estimate.
+ *
+ * @param particle Particle cloud updated in place.
+ * @param raycastingPose Current sensor-derived pose observation.
+ * @param lastRaycastingPose Previous observation used to estimate motion.
+ * @return Estimated robot pose.
+ */
 lemlib::Pose mcl(std::vector<Particle>& particle, const lemlib::Pose raycastingPose, const lemlib::Pose lastRaycastingPose) {
     const deltaPose ΔPose = poseError(raycastingPose, lastRaycastingPose);
     particle = teleport(particle, ΔPose);
