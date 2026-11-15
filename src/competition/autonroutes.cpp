@@ -271,9 +271,36 @@ void seven_pin_skills_auto() {
     delay(100);
 }
 
-/** Placeholder entry point for the autonomous-win-point strategy. */
-void AWPAuton() {
+/** @brief Run three alliance-goal scoring cycles from the selected quadrant,
+ * then toggles driver-side toggle to our alliance color.
+ * Base coordinates and the heading offset are calculated once, then reused by
+ * each score-and-matchload cycle. */
+void AWPAuton(const autonquadrant quadrant) {
+    const double initialX = 57;
+    const double initialY = 59;
     
+    const double goalDX = initialX - allaianceGoalCenterX;
+    const double goalDY = initialY - allaianceGoalCenterY;
+
+    // Derive the angular offset from the initial-to-goal coordinate differences.
+    const double initialHeading = lemlib::radToDeg(std::atan2(goalDY, goalDX));
+
+    const double xSign = 
+        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
+            ? 1 
+            : -1;
+    const double ySign = 
+        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::topRed) 
+            ? 1 
+            : -1;
+    const double headingOffset = 
+        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
+            ? 180 
+            : 360;
+    chassis.setPose(initialX * xSign, initialY * ySign, headingOffset - initialHeading * xSign);
+    score_and_matchload_one_alliance(1, true, quadrant, initialX, initialY, initialHeading);
+    score_and_matchload_one_alliance(2, true, quadrant, initialX, initialY, initialHeading);
+    score_and_matchload_one_alliance(4, true, quadrant, initialX, initialY, initialHeading);
 }
 
 /**
@@ -290,7 +317,7 @@ void autonRoute(autonroute route, autonquadrant quadrant) {
 			three_pin_match_auto(quadrant);
 			break;
 		case autonroute::AWP:
-			AWPAuton();
+			AWPAuton(quadrant);
 			break;
         case autonroute::four_pin:
             four_pin_auto(quadrant);
