@@ -6,7 +6,6 @@
  * convention. Quadrant-specific routes mirror these base coordinates.
  */
 #include "4478Y/api.hpp" // IWYU pragma: keep
-#include "lemlib/util.hpp"
 
 using namespace pros;
 
