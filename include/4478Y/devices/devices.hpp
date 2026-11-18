@@ -10,6 +10,7 @@ extern pros::Controller master;
 /** Left and right drivetrain motor groups. */
 extern pros::MotorGroup left_mg;
 extern pros::MotorGroup right_mg;
+extern pros::MotorGroup cascadeMotorGroup;
 /** Shared lift, claw, and distance-sensor subsystem instances. */
 extern Cascade cascade;
 extern Claw claw;

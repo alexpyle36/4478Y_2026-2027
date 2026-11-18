@@ -3,6 +3,7 @@
  * @brief Startup sequence and operator-facing telemetry tasks.
  */
 #include "4478Y/api.hpp" // IWYU pragma: keep
+#include "4478Y/devices/devices.hpp"
 
 using namespace pros;
 
@@ -44,7 +45,7 @@ void mainDisp_fn() {
                     break;
             }
         }
-        else if (expectedHeading == 0 && expectedDistance == 0) master.print(2, 0, "X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+        else if (expectedHeading == 0 && expectedDistance == 0) master.print(2, 0, "E: %.2f", cascade.getHeightAll());//"X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
         delay(100);
     }
 }

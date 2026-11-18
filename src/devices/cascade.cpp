@@ -6,10 +6,14 @@ const double pinHeight = 6.5;
 /** Bind the cascade controller to the supplied lift motor group. */
 Cascade::Cascade(AbstractMotor& motorgroup) : motors(motorgroup) {}
 
-const int Cascade::startingHeight = 2;
+const double Cascade::startingHeight = 3.0;
 
 /** Effective lift travel per motor revolution, in inches. */
-const double Cascade::perimeter = ((0.164 * M_PI) + (((31.0 / 36.0) - 0.164) * 4)) / 1.5;
+const double Cascade::perimeter =
+	1.5 * M_PI;
+
+/** Return true when cascade is in motion, false when the lift is stationary. */
+bool Cascade::isActive = false;
 
 /**
  * @brief Return the supported free-speed limit for the lift motor group.
@@ -32,12 +36,12 @@ int Cascade::maxMotorSpeed() {
 
 /** Convert linear lift travel in inches to motor-shaft degrees. */
 const int Cascade::inchesToDegrees(const double inches) {
-	return std::round((inches * 360) / perimeter);
+	return std::round((inches * 360 * 3.0) / perimeter);
 }
 
 /** Convert motor-shaft degrees to linear lift travel in inches. */
 const double Cascade::degreesToInches(const double deg) {
-	return (deg * perimeter) / 360;
+	return (deg * perimeter) / (360 * 3.0);
 }
 
 /**
@@ -50,19 +54,24 @@ const double Cascade::degreesToInches(const double deg) {
  * clamped to the configured motor limit before being sent to the motor group.
  */
 void Cascade::pid(const double target, const int maxSpeed, const int timeout) {
-	lemlib::PID pid(2, 0, 5);
+	lemlib::PID pid(4, 0, 7);
+	while (isActive) {
+		pros::delay(10);
+	}
 	const std::uint32_t startTime = pros::millis();
+	isActive = true;
 	while (true) {
-		const double error = target - getHeight();
+		const double error = target - getHeightAll();
 		if (std::abs(error) <= 0.1) {
 			brake();
+			isActive = false;
 			break;
 		}
 		if (pros::millis() - startTime >= static_cast<std::uint32_t>(timeout)) {
 			brake();
+			isActive = false;
 			break;
 		}
-
 		const double outputInchesPerSecond = pid.update(static_cast<float>(error));
 		double velocityRpm = outputInchesPerSecond * 60 / perimeter;
 		if (std::abs(velocityRpm) < 1) velocityRpm = error > 0 ? 1 : -1;
@@ -79,8 +88,8 @@ void Cascade::pid(const double target, const int maxSpeed, const int timeout) {
  * @param params Goal offset, half-pin conversion, and speed-limit options.
  */
 void Cascade::score(double height, const int timeout, const scoreParams params) {
-	
-	switch (params.goalType) {
+	if (params.inHalfPins) {
+		switch (params.goalType) {
 		case Goal::ALLIANCE:
 			height += 1;
 			break;
@@ -90,8 +99,7 @@ void Cascade::score(double height, const int timeout, const scoreParams params) 
 		case Goal::CENTER:
 			height += 3;
 			break;
-	}
-	if (params.inHalfPins) {
+		}
 		height *= pinHeight / 2;
 	}
 	const int motorMaxSpeed = maxMotorSpeed();
@@ -109,6 +117,9 @@ void Cascade::setZeroPos(const double inches) {
 
 /** Apply continuous manual lift motion using the requested direction and limit. */
 void Cascade::move(const moveParams params) {
+	while (isActive) {
+		pros::delay(10);
+	}
 	const int maxSpeed = maxMotorSpeed();
 	const int speed = params.maxspeed == -1
 		? maxSpeed
@@ -123,13 +134,21 @@ void Cascade::brake() {
 }
 
 /** @return Encoder-derived average cascade height in inches. */
-double Cascade::getHeight() {
+double Cascade::getHeightAll() {
 	double totalPos = 0.0;
 	for (const auto& motor : motors.get_position_all()) {
 		totalPos += motor;
 	}
 	const double averagePos = (totalPos / motors.size());
-	return degreesToInches(averagePos) + startingHeight;
+	const double height = degreesToInches(averagePos) + startingHeight;
+	return height;
+}
+
+/** @return Encoder-derived cascade motor height in inches. */
+double Cascade::getHeight(int motorIndex) {
+	const double pos = motors.get_position(motorIndex);
+	const double height = degreesToInches(pos) + startingHeight;
+	return height;
 }
 
 /** @return True when any cascade motor reaches the configured temperature limit. */
@@ -140,4 +159,16 @@ bool Cascade::isOverheated() {
 		}
 	}
 	return false;
+}
+
+/** Block until the cascade motion is complete. */
+void Cascade::waitUntilDone() {
+	while (isActive) {
+		pros::delay(10);
+	}
+}
+
+/** @return True when the cascade is actively moving. */
+const bool Cascade::isInMotion() {
+	return isActive;
 }

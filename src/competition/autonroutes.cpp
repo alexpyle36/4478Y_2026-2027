@@ -138,9 +138,10 @@ const double allaianceGoalCenterY = 23.5;
  * @param quadrant Field quadrant used to mirror route coordinates.
  * @param initialX Base starting x-coordinate before quadrant mirroring.
  * @param initialY Base starting y-coordinate before quadrant mirroring.
- * @param initialHeading Heading offset used when restoring the starting angle.
+ * @param initialHeading Straight LemLib heading to restore after the matchload.
+ * @param turnToGoal Whether to explicitly turn toward the goal before driving.
  */
-void score_and_matchload_one_alliance(const double scoreHeight, const bool inHalfPins, const autonquadrant quadrant, const double initialX, const double initialY, const double initialHeading) {
+void score_and_matchload_one_alliance(const double scoreHeight, const bool inHalfPins, const autonquadrant quadrant, const double initialX, const double initialY, const double initialHeading, const bool turnToGoal) {
     const double loweringHeight = 
         inHalfPins 
             ? scoreHeight - 1 
@@ -154,11 +155,6 @@ void score_and_matchload_one_alliance(const double scoreHeight, const bool inHal
         (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::topRed) 
             ? 1 
             : -1;
-    const double headingOffset = 
-        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
-            ? 180 
-            : 360;
-
     // Scale the start-to-goal vector so the waypoint stops short of the goal.
     const double goalStopDist = 7.3125;
     const double goalDX = allaianceGoalCenterX - initialX;
@@ -172,6 +168,16 @@ void score_and_matchload_one_alliance(const double scoreHeight, const bool inHal
     // Offset from the start pose to reach the matchloader approach point.
     const double matchloaderXShift = 5;
 
+    if (turnToGoal) {
+        chassis.turnToPoint(
+            (initialX + goalXShift) * xSign,
+            (initialY + goalYShift) * ySign,
+            1000,
+            {},
+            false
+        );
+    }
+
     cascade.score(scoreHeight, 1000, {.inHalfPins = inHalfPins, .goalType = Goal::ALLIANCE});
     chassis.moveToPoint((initialX + goalXShift) * xSign, (initialY + goalYShift) * ySign, 1000);
     chassis.waitUntilDone();
@@ -179,31 +185,25 @@ void score_and_matchload_one_alliance(const double scoreHeight, const bool inHal
     claw.setClaw(Claw::OPEN);
     chassis.moveToPoint(initialX * xSign, initialY * ySign, 1000, {.forwards = false});
     cascade.score(0, 1000);
-    chassis.turnToHeading(headingOffset - 90, 1000);
+    chassis.turnToHeading(xSign > 0 ? 90 : 270, 1000);
     chassis.moveToPoint((initialX + matchloaderXShift) * xSign, initialY * ySign, 1000);
     chassis.waitUntilDone();
     claw.setClaw(Claw::CLOSED);
     delay(200);
     chassis.moveToPoint(initialX * xSign, initialY * ySign, 1000, {.forwards = false});
-    chassis.turnToHeading(headingOffset - initialHeading * xSign, 1000);
+    chassis.turnToHeading(initialHeading, 1000);
 }
 
 /**
  * @brief Run four alliance-goal scoring cycles from the selected quadrant.
  *
- * Base coordinates and the heading offset are calculated once, then reused by
- * each score-and-matchload cycle.
+ * Base coordinates and the straight starting heading are calculated once,
+ * then reused by each score-and-matchload cycle.
  */
 void four_pin_auto(const autonquadrant quadrant) {
     const double initialX = 57;
     const double initialY = 59;
     
-    const double goalDX = initialX - allaianceGoalCenterX;
-    const double goalDY = initialY - allaianceGoalCenterY;
-
-    // Derive the angular offset from the initial-to-goal coordinate differences.
-    const double initialHeading = lemlib::radToDeg(std::atan2(goalDY, goalDX));
-
     const double xSign = 
         (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
             ? 1 
@@ -212,15 +212,12 @@ void four_pin_auto(const autonquadrant quadrant) {
         (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::topRed) 
             ? 1 
             : -1;
-    const double headingOffset = 
-        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
-            ? 180 
-            : 360;
-    chassis.setPose(initialX * xSign, initialY * ySign, headingOffset - initialHeading * xSign);
-    score_and_matchload_one_alliance(1, true, quadrant, initialX, initialY, initialHeading);
-    score_and_matchload_one_alliance(2, true, quadrant, initialX, initialY, initialHeading);
-    score_and_matchload_one_alliance(4, true, quadrant, initialX, initialY, initialHeading);
-    score_and_matchload_one_alliance(6, true, quadrant, initialX, initialY, initialHeading);
+    const double initialHeading = ySign > 0 ? 180 : 0;
+    chassis.setPose(initialX * xSign, initialY * ySign, initialHeading);
+    score_and_matchload_one_alliance(1, true, quadrant, initialX, initialY, initialHeading, true);
+    score_and_matchload_one_alliance(2, true, quadrant, initialX, initialY, initialHeading, false);
+    score_and_matchload_one_alliance(4, true, quadrant, initialX, initialY, initialHeading, false);
+    score_and_matchload_one_alliance(6, true, quadrant, initialX, initialY, initialHeading, false);
 }
 
 /**
@@ -273,18 +270,12 @@ void seven_pin_skills_auto() {
 
 /** @brief Run three alliance-goal scoring cycles from the selected quadrant,
  * then toggles driver-side toggle to our alliance color.
- * Base coordinates and the heading offset are calculated once, then reused by
- * each score-and-matchload cycle. */
+ * Base coordinates and the straight starting heading are calculated once,
+ * then reused by each score-and-matchload cycle. */
 void AWPAuton(const autonquadrant quadrant) {
     const double initialX = 57;
     const double initialY = 59;
     
-    const double goalDX = initialX - allaianceGoalCenterX;
-    const double goalDY = initialY - allaianceGoalCenterY;
-
-    // Derive the angular offset from the initial-to-goal coordinate differences.
-    const double initialHeading = lemlib::radToDeg(std::atan2(goalDY, goalDX));
-
     const double xSign = 
         (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
             ? 1 
@@ -293,14 +284,11 @@ void AWPAuton(const autonquadrant quadrant) {
         (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::topRed) 
             ? 1 
             : -1;
-    const double headingOffset = 
-        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
-            ? 180 
-            : 360;
-    chassis.setPose(initialX * xSign, initialY * ySign, headingOffset - initialHeading * xSign);
-    score_and_matchload_one_alliance(1, true, quadrant, initialX, initialY, initialHeading);
-    score_and_matchload_one_alliance(2, true, quadrant, initialX, initialY, initialHeading);
-    score_and_matchload_one_alliance(4, true, quadrant, initialX, initialY, initialHeading);
+    const double initialHeading = ySign > 0 ? 180 : 0;
+    chassis.setPose(initialX * xSign, initialY * ySign, initialHeading);
+    score_and_matchload_one_alliance(1, true, quadrant, initialX, initialY, initialHeading, true);
+    score_and_matchload_one_alliance(2, true, quadrant, initialX, initialY, initialHeading, false);
+    score_and_matchload_one_alliance(4, true, quadrant, initialX, initialY, initialHeading, false);
 }
 
 /**

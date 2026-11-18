@@ -44,7 +44,10 @@ void competition_initialize() {
  */
 void autonomous() {
 	autonIsRuning = true;
-	cascade.score(0, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+	cascade.score(1, 10000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+	//cascade.score(0, 1000);
+	//autonRoute(autonroute::AWP, autonquadrant::topBlue);
+	
 }
 
 /**

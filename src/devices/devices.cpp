@@ -44,20 +44,20 @@ lemlib::OdomSensors odomSensors(nullptr,
 );
 
 /** Chassis lateral and angular feedback-controller settings. */
-lemlib::ControllerSettings lateral_controller(10, // Best working value: 12
+lemlib::ControllerSettings lateral_controller(8.8, // Best working value: 9.0
 											  0, // Best working value: 0
-											  3.95, // Best working value: 3.95
-											  0, // Best working value: 3
-											  0, // Best working value: 1
-											  0, // Best working value: 100
-											  0, // Best working value: 3
-											  0, // Best working value: 500
-											  0 // Best working value: 20
+											  4.0, // Best working value: 4.1
+											  3, // Best working value: 3
+											  1, // Best working value: 1
+											  100, // Best working value: 100
+											  3, // Best working value: 3
+											  500, // Best working value: 500
+											  20 // Best working value: 20
 );
-lemlib::ControllerSettings angular_controller(2.35, // Best working value: 2.35
+lemlib::ControllerSettings angular_controller(2.0, // Best working value: 2.35
 											  0, // Best working value: 0
-											  19.0, // Best working value: 19
-											  0,
+											  10.0, // Best working value: 19.0
+											  3,
 											  1,
 											  100,
 											  3,

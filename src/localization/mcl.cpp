@@ -148,9 +148,12 @@ std::vector<Particle> weigh(std::vector<Particle>& particle, const lemlib::Pose 
     const double linSigma = 2.0;
     const double thetaSigma = 8.0;
     for (auto& p : particle) {
-        const double linError = std::sqrt(std::pow(raycastingPose.x - p.x, 2) + std::pow(raycastingPose.y - p.y, 2));
+        const double xError = raycastingPose.x - p.x;
+        const double yError = raycastingPose.y - p.y;
+        const double linError = std::sqrt(std::pow(xError, 2) + std::pow(yError, 2));
         const double linprob = std::exp(-std::pow(linError, 2) / (2.0 * pow(linSigma, 2)));
-        const double thetaprob = std::exp(-std::pow(lemlib::angleError(raycastingPose.theta, p.theta), 2) / (2.0 * pow(thetaSigma, 2)));
+        const double thetaError = lemlib::angleError(raycastingPose.theta, p.theta);
+        const double thetaprob = std::exp(-std::pow(thetaError, 2) / (2.0 * pow(thetaSigma, 2)));
         p.weight = linprob * thetaprob;
     }
     return particle;
