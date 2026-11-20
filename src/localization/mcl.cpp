@@ -13,7 +13,6 @@
 #include <cmath>
 
 namespace {
-
     std::mt19937& getRng() {
         // Seeded on first actual use, not before main() starts.
         // Mixing micros() with battery/controller state adds extra entropy on V5.
@@ -122,7 +121,8 @@ deltaPose poseError(const lemlib::Pose raycastingPose, const lemlib::Pose lastRa
     deltaPose ΔPose;
     ΔPose.x = raycastingPose.x - lastRaycastingPose.x;
     ΔPose.y = raycastingPose.y - lastRaycastingPose.y;
-    ΔPose.theta = lemlib::angleError(raycastingPose.theta, lastRaycastingPose.theta);
+    ΔPose.theta = lemlib::angleError(raycastingPose.theta, 
+                                     lastRaycastingPose.theta);
     return ΔPose;
 }
 
@@ -139,8 +139,10 @@ void weigh(std::vector<Particle>& particle, const lemlib::Pose& raycastingPose) 
         const double yError = raycastingPose.y - p.y;
         const double linError = std::sqrt(xError * xError + yError * yError);
         const double linprob = std::exp(-linError * linError / (2.0 * linSigma * linSigma));
-        const double thetaError = lemlib::angleError(raycastingPose.theta, p.theta);
-        const double thetaprob = std::exp(-thetaError * thetaError / (2.0 * thetaSigma * thetaSigma));
+        const double thetaError = lemlib::angleError(raycastingPose.theta, 
+                                                     p.theta);
+        const double thetaprob = std::exp(-thetaError * thetaError 
+            / (2.0 * thetaSigma * thetaSigma));
         p.weight = linprob * thetaprob;
     }
 }
@@ -151,7 +153,8 @@ void weigh(std::vector<Particle>& particle, const lemlib::Pose& raycastingPose) 
  * @param fallbackPose Pose to return if the total weight is zero.
  * @return Estimated pose; returns the unnormalized weighted sums if total weight is zero.
  */
-lemlib::Pose estimatePose(const std::vector<Particle>& particle, const lemlib::Pose& fallbackPose) {
+lemlib::Pose estimatePose(const std::vector<Particle>& particle, 
+                          const lemlib::Pose& fallbackPose) {
     double x = 0.0;
     double y = 0.0;
     double totalSin = 0.0;
@@ -170,7 +173,11 @@ lemlib::Pose estimatePose(const std::vector<Particle>& particle, const lemlib::P
     if (totalWeight == 0.0) {
         return fallbackPose;
     }
-    return {static_cast<float>(x / totalWeight), static_cast<float>(y / totalWeight), static_cast<float>(finalTheta)};
+    x = x / totalWeight;
+    y = y / totalWeight;
+    return {static_cast<float>(x), 
+            static_cast<float>(y), 
+            static_cast<float>(finalTheta)};
 }
 
 /**
@@ -184,7 +191,9 @@ lemlib::Pose estimatePose(const std::vector<Particle>& particle, const lemlib::P
  * @param lastRaycastingPose Previous observation used to estimate motion.
  * @return Estimated robot pose.
  */
-lemlib::Pose mcl(std::vector<Particle>& particle, const lemlib::Pose raycastingPose, const lemlib::Pose lastRaycastingPose) {
+lemlib::Pose mcl(std::vector<Particle>& particle, 
+                 const lemlib::Pose& raycastingPose, 
+                 const lemlib::Pose& lastRaycastingPose) {
     const deltaPose ΔPose = poseError(raycastingPose, lastRaycastingPose);
     teleport(particle, ΔPose);
     particle = filter(particle);

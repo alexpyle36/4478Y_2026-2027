@@ -110,8 +110,9 @@ void Ekf::updatePose(lemlib::Pose measuredPose,
 }
 
 /** Perform a scalar Kalman update for one state component. */
-void Ekf::updateScalarMeasurement(std::size_t stateIndex, double measurement,
-	double variance) {
+void Ekf::updateScalarMeasurement(std::size_t stateIndex, 
+								  double measurement,
+								  double variance) {
 	// Use the shortest signed angular difference for heading innovations.
 	const double innovation =
 		stateIndex == 2 ? wrapSignedRadians(measurement - state[stateIndex])

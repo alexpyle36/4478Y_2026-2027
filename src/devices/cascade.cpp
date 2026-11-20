@@ -10,7 +10,7 @@ const double Cascade::startingHeight = 3.0;
 
 /** Effective lift travel per motor revolution, in inches. */
 const double Cascade::perimeter =
-	1.5 * M_PI;
+	1.2 * M_PI;
 
 /** Return true when cascade is in motion, false when the lift is stationary. */
 bool Cascade::isActive = false;

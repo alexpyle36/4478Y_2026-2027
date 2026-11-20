@@ -45,7 +45,7 @@ void mainDisp_fn() {
                     break;
             }
         }
-        else if (expectedHeading == 0 && expectedDistance == 0) master.print(2, 0, "E: %.2f", cascade.getHeightAll());//"X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+        else if (expectedHeading == 0 && expectedDistance == 0) master.print(2, 0, "X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
         delay(100);
     }
 }
@@ -73,4 +73,5 @@ void initialize_fn() {
     chassis.calibrate();
     Task mainDisp(mainDisp_fn);
     claw.setClaw(Claw::CLOSED);
+    cascade.setZeroPos(0);
 }

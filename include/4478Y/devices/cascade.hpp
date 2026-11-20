@@ -14,8 +14,8 @@ enum class Goal {
 /** Options for converting a scoring target into cascade motion. */
 struct scoreParams {
     int maxspeed = -1; ///< Maximum motor velocity; -1 selects the motor group's limit.
-    bool inHalfPins = false; ///< Interpret the requested height in half-pin units.
-    Goal goalType = Goal::ALLIANCE; ///< Goal-specific height offset to apply.
+    bool inHalfPins = true; ///< Interpret the requested height in half-pin units.
+    Goal goalType; ///< Goal-specific height offset to apply.
     bool async = false; ///< Return immediately without waiting for the motion to complete.
 };
 

@@ -75,20 +75,36 @@ lemlib::Pose DistanceSensors::rayCasting(const lemlib::Pose& distPose, const boo
 	const double distTheta = lemlib::radToDeg(alpha + (rightSideOfWall * std::acos(C / R)));
 	switch (frontWall) {
 		case 1:
-			distX = ((((C / 2) - (rDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
-			distY = ((((C / 2) - (fDist + fVertOffset) * std::cos(distTheta)) + ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
+			distX = ((((C / 2) - (rDist + rVertOffset) * std::cos(distTheta))
+					+ ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta)))
+					/ 2) / MMTOIN;
+			distY = ((((C / 2) - (fDist + fVertOffset) * std::cos(distTheta))
+					+ ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta)))
+					 / 2) / MMTOIN;
 			break;
 		case 2:
-			distX = ((((C / 2) - (fDist + fVertOffset) * std::cos(distTheta)) + ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
-			distY = ((((C / 2) - (lDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
+			distX = ((((C / 2) - (fDist + fVertOffset) * std::cos(distTheta))
+			+ ((C / -2) + (bDist + bVertOffset) * std::cos(distTheta)))
+			 / 2) / MMTOIN;
+			distY = ((((C / 2) - (lDist + rVertOffset) * std::cos(distTheta))
+			+ ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta)))
+			 / 2) / MMTOIN;
 			break;
 		case 3:
-			distX = ((((C / 2) - (lDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
-			distY = ((((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) + ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
+			distX = ((((C / 2) - (lDist + rVertOffset) * std::cos(distTheta))
+			+ ((C / -2) + (rDist + rVertOffset) * std::cos(distTheta)))
+			/ 2) / MMTOIN;
+			distY = ((((C / 2) - (bDist + bVertOffset) * std::cos(distTheta))
+			+ ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta)))
+			/ 2) / MMTOIN;
 			break;
 		case 4:
-			distX = ((((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) + ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
-			distY = ((((C / 2) - (rDist + rVertOffset) * std::cos(distTheta)) + ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) / 2) / MMTOIN;
+			distX = ((((C / 2) - (bDist + bVertOffset) * std::cos(distTheta)) 
+			+ ((C / -2) + (fDist + fVertOffset) * std::cos(distTheta)))
+			/ 2) / MMTOIN;
+			distY = ((((C / 2) - (rDist + rVertOffset) * std::cos(distTheta))
+			+ ((C / -2) + (lDist + lVertOffset) * std::cos(distTheta))) 
+			/ 2) / MMTOIN;
 			break;
 	}
 
@@ -96,7 +112,13 @@ lemlib::Pose DistanceSensors::rayCasting(const lemlib::Pose& distPose, const boo
 	const double xError = distX - chassis.getPose().x;
 	const double yError = distY - chassis.getPose().y;
 	const double linearError = std::sqrt(std::pow(xError, 2) + std::pow(yError, 2));
-	const double thetaError = lemlib::angleError(chassis.getPose().theta, distTheta, false);
-	if (ignoreError || (std::abs(linearError) < maxLinearError && std::abs(thetaError) < maxThetaError)) return lemlib::Pose(distX, distY, distTheta);
+	const double thetaError = lemlib::angleError(chassis.getPose().theta,
+												 distTheta, 
+												 false);
+	if (ignoreError || 
+		(std::abs(linearError) < maxLinearError && 
+		std::abs(thetaError) < maxThetaError)) {
+			return lemlib::Pose(distX, distY, distTheta);
+		}
 	else return distPose;
 }
