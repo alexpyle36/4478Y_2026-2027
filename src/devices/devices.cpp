@@ -17,7 +17,7 @@ lemlib::Drivetrain drivetrainSettings(&left_mg,
 							  11.5, // temporary 
 							  lemlib::Omniwheel::NEW_325,
 							  450,
-							  2 // temporary
+							  8
 );
 /** Chassis inertial sensor. */
 Imu imu(15);

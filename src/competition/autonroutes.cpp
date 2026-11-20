@@ -22,65 +22,69 @@ bool autonIsRuning = false;
 void three_pin_match_auto(const autonquadrant quadrant) {
     if (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomRed) {
         // Alliance goal pin 1
-        chassis.setPose(-9.5, 9, 0);
+        chassis.setPose(-9.5, 6, 0);
+        chassis.moveToPoint(-9.5, 
+                            25, 
+                            1000, 
+                            {.minSpeed = 10, .earlyExitRange = 13});
         cascade.score(1, 
                       500,
                       {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-        chassis.moveToPoint(-9.5, 25, 1000);
-        chassis.turnToHeading(275, 1000);
-        chassis.moveToPoint(-30, 25, 1400);
+        
+        chassis.turnToHeading(275, 1000, {.minSpeed = 10, .earlyExitRange = 5});
+        chassis.waitUntil(3);
+        chassis.setPose(9.5, 25, chassis.getPose().theta);
+        chassis.moveToPoint(-26, 25, 1400);
         chassis.waitUntilDone();
         cascade.score(0, 
                       500, 
                       {.inHalfPins = true, .goalType = Goal::ALLIANCE});
         claw.setClaw(Claw::OPEN);
-        delay(100);
         // Matchloader pin 1
-        chassis.moveToPoint(0, 24, 1200, {.forwards = false});
+        chassis.setPose(-27, 25, chassis.getPose().theta);
+        chassis.moveToPoint(-12, 25, 1500, {.forwards = false, .minSpeed = 70, .earlyExitRange = 2});
         cascade.score(0, 500);
         chassis.turnToHeading(180, 1000);
-        chassis.moveToPoint(0, 4, 850);
+        chassis.setPose(0, 25, chassis.getPose().theta);
+        chassis.moveToPoint(0, 0, 850);
         chassis.waitUntilDone();
+        chassis.setPose(0, 6, chassis.getPose().theta);
         claw.setClaw(Claw::CLOSED);
-        chassis.setPose(chassis.getPose().x, 6, chassis.getPose().theta);
         delay(200);
         // Alliance goal pin 2
-        chassis.moveToPoint(0, 22, 800, {.forwards = false});
+        chassis.moveToPoint(0, 24, 800, {.forwards = false});
         cascade.score(1.75, 
                       1000, 
                       {.inHalfPins = true, .goalType = Goal::ALLIANCE});
         chassis.turnToHeading(270, 1000);
-        chassis.moveToPoint(-28.5, 22, 1400, {.maxSpeed = 60});
+        chassis.moveToPoint(-27, 23, 1400);
         chassis.waitUntilDone();
-        cascade.score(1, 500);
+        cascade.score(0, 500);
         claw.setClaw(Claw::OPEN);
-        delay(100);
+        delay(50);
         // Matchloader pin 2
-        chassis.moveToPoint(0, 22, 800, {.forwards = false});
+        chassis.moveToPoint(0, 24, 800, {.forwards = false});
         cascade.score(0, 1000);
         chassis.turnToHeading(180, 1000);
-        chassis.moveToPoint(0, 4, 850);
+        chassis.moveToPoint(5, 4, 850);
         chassis.waitUntilDone();
         claw.setClaw(Claw::CLOSED);
-        chassis.setPose(chassis.getPose().x, 6, chassis.getPose().theta);
-        delay(200);
+        chassis.setPose(0, 9, chassis.getPose().theta);
+        delay(100);
         // Alliance goal pin 3
-        chassis.moveToPoint(0, 20, 1000, {.forwards = false});
-        cascade.score(2.5, 
-                      1000, 
-                      {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-        chassis.turnToHeading(270, 1000);
-        chassis.moveToPoint(-28.5, 20, 1400, {.maxSpeed = 45});
-        chassis.waitUntil(27);
-        delay(300);
+        chassis.moveToPoint(0, 24, 1000, {.forwards = false});
         cascade.score(2, 
                       1000, 
                       {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+        chassis.turnToHeading(270, 1000);
+        chassis.moveToPoint(-27, 24, 1400);
         chassis.waitUntilDone();
-        delay(400);
+        cascade.score(1, 
+                      1000, 
+                      {.inHalfPins = true, .goalType = Goal::ALLIANCE});
         claw.setClaw(Claw::OPEN);
-        delay(100);
-        chassis.moveToPoint(0, 22, 800, {.forwards = false});
+        delay(50);
+        chassis.moveToPoint(0, 24, 800, {.forwards = false});
     } else {
         // Alliance goal pin 1
         chassis.setPose(9.5, 9, 0);
