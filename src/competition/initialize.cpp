@@ -74,4 +74,6 @@ void initialize_fn() {
     Task mainDisp(mainDisp_fn);
     claw.setClaw(Claw::CLOSED);
     cascade.setZeroPos(0);
+    left_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 }
