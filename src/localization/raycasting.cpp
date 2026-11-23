@@ -1,4 +1,5 @@
 #include "4478Y/api.hpp" // IWYU pragma: keep
+#include <sys/_intsup.h>
 
 /**
  * @brief Estimate chassis pose from distance readings and field geometry.
@@ -19,7 +20,7 @@ lemlib::Pose DistanceSensors::rayCasting(const lemlib::Pose& distPose, const boo
 	const double bVertOffset = 3; // temp
 	const double lVertOffset = 4; // temp
 
-	int frontWall;
+	unsigned int frontWall;
 	int rightSideOfWall;
 
 	const double fDist = front.get_distance();

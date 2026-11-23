@@ -24,27 +24,30 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         // Alliance goal pin 1
         chassis.setPose(-9.5, 6, 0);
         chassis.moveToPoint(-9.5, 
-                            25, 
+                            28, 
                             1000, 
                             {.minSpeed = 10, .earlyExitRange = 13});
         cascade.score(1, 
                       500,
                       {.inHalfPins = true, .goalType = Goal::ALLIANCE});
         
-        chassis.turnToHeading(275, 1000, {.minSpeed = 10, .earlyExitRange = 5});
+        chassis.turnToHeading(290, 1000, {.minSpeed = 10, .earlyExitRange = 5});
         chassis.waitUntil(3);
-        chassis.setPose(9.5, 25, chassis.getPose().theta);
-        chassis.moveToPoint(-26, 25, 1400);
+        chassis.setPose(-9.5, 28, chassis.getPose().theta);
+        chassis.moveToPoint(-31, 28, 700);
         chassis.waitUntilDone();
         cascade.score(0, 
                       500, 
                       {.inHalfPins = true, .goalType = Goal::ALLIANCE});
         claw.setClaw(Claw::OPEN);
+        delay(200);
         // Matchloader pin 1
         chassis.setPose(-27, 25, chassis.getPose().theta);
-        chassis.moveToPoint(-12, 25, 1500, {.forwards = false, .minSpeed = 70, .earlyExitRange = 2});
+        chassis.waitUntilDone();
+        chassis.moveToPoint(30, 25, 1000, {.forwards = false, .minSpeed = 70, .earlyExitRange = 2});
         cascade.score(0, 500);
         chassis.turnToHeading(180, 1000);
+        chassis.waitUntilDone();
         chassis.setPose(0, 25, chassis.getPose().theta);
         chassis.moveToPoint(0, 0, 850);
         chassis.waitUntilDone();
@@ -52,38 +55,37 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         claw.setClaw(Claw::CLOSED);
         delay(200);
         // Alliance goal pin 2
-        chassis.moveToPoint(0, 24, 800, {.forwards = false});
+        chassis.moveToPoint(-5, 18, 800, {.forwards = false});
         cascade.score(1.75, 
                       1000, 
                       {.inHalfPins = true, .goalType = Goal::ALLIANCE});
         chassis.turnToHeading(270, 1000);
-        chassis.moveToPoint(-27, 23, 1400);
+        chassis.moveToPoint(-30, 18, 1300);
         chassis.waitUntilDone();
         cascade.score(0, 500);
         claw.setClaw(Claw::OPEN);
-        delay(50);
+        delay(100);
         // Matchloader pin 2
-        chassis.moveToPoint(0, 24, 800, {.forwards = false});
+        chassis.moveToPoint(30, 25, 1000, {.forwards = false, .minSpeed = 70, .earlyExitRange = 2});
         cascade.score(0, 1000);
         chassis.turnToHeading(180, 1000);
-        chassis.moveToPoint(5, 4, 850);
+        chassis.waitUntilDone();
+        chassis.setPose(0, 25, chassis.getPose().theta);
+        chassis.moveToPoint(0, 0, 850);
         chassis.waitUntilDone();
         claw.setClaw(Claw::CLOSED);
         chassis.setPose(0, 9, chassis.getPose().theta);
         delay(100);
         // Alliance goal pin 3
-        chassis.moveToPoint(0, 24, 1000, {.forwards = false});
+        chassis.moveToPoint(0, 20, 1000, {.forwards = false});
         cascade.score(2, 
                       1000, 
                       {.inHalfPins = true, .goalType = Goal::ALLIANCE});
         chassis.turnToHeading(270, 1000);
-        chassis.moveToPoint(-27, 24, 1400);
+        chassis.moveToPoint(-30, 20, 1400);
         chassis.waitUntilDone();
-        cascade.score(1, 
-                      1000, 
-                      {.inHalfPins = true, .goalType = Goal::ALLIANCE});
         claw.setClaw(Claw::OPEN);
-        delay(50);
+        delay(100);
         chassis.moveToPoint(0, 24, 800, {.forwards = false});
     } else {
         // Alliance goal pin 1
@@ -153,63 +155,6 @@ const double allaianceGoalCenterY = 23.5;
  * @param initialHeading Straight LemLib heading to restore after the matchload.
  * @param turnToGoal Whether to explicitly turn toward the goal before driving.
  */
-void score_and_matchload_one_alliance(const double scoreHeight, 
-                                      const bool inHalfPins, 
-                                      const autonquadrant quadrant, 
-                                      const lemlib::Pose& initPose) {
-    const double loweringHeight = 
-        inHalfPins 
-            ? scoreHeight - 1 
-            : scoreHeight - pinHeight;
-
-    const double xSign = 
-        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::bottomBlue) 
-            ? 1 
-            : -1;
-    const double ySign = 
-        (quadrant == autonquadrant::topBlue || quadrant == autonquadrant::topRed) 
-            ? 1 
-            : -1;
-    // Scale the start-to-goal vector so the waypoint stops short of the goal.
-    const double goalStopDist = 7.3125;
-    const double goalDX = allaianceGoalCenterX - std::abs(initPose.x);
-    const double goalDY = allaianceGoalCenterY - std::abs(initPose.y);
-    const double goalDistance = std::hypot(goalDX, goalDY);
-    const double goalTotalDistance = goalDistance - goalStopDist;
-    const double goalDistScale = goalTotalDistance / goalDistance;
-    const double goalXShift = goalDX * goalDistScale;
-    const double goalYShift = goalDY * goalDistScale;
-
-    // Offset from the start pose to reach the matchloader approach point.
-    const double matchloaderXShift = 5;
-
-    chassis.turnToPoint(
-        (initPose.x + goalXShift) * xSign,
-        (initPose.y + goalYShift) * ySign,
-        1000,
-        {},
-        false
-    );
-
-    cascade.score(scoreHeight,
-                 1000,
-                  {.inHalfPins = inHalfPins});
-    chassis.moveToPoint(initPose.x + (goalXShift * xSign), 
-                        initPose.y + (goalYShift * ySign),
-                        1000);
-    chassis.waitUntilDone();
-    cascade.score(loweringHeight, 1000, {.inHalfPins = inHalfPins, .goalType = Goal::ALLIANCE});
-    claw.setClaw(Claw::OPEN);
-    chassis.moveToPoint(initPose.x * xSign, initPose.y * ySign, 1000, {.forwards = false});
-    cascade.score(0, 1000);
-    chassis.turnToHeading(xSign > 0 ? 90 : 270, 1000);
-    chassis.moveToPoint((initPose.x + matchloaderXShift) * xSign, initPose.y * ySign, 1000);
-    chassis.waitUntilDone();
-    claw.setClaw(Claw::CLOSED);
-    delay(200);
-    chassis.moveToPoint(initPose.x * xSign, initPose.y * ySign, 1000, {.forwards = false});
-    chassis.turnToHeading(initPose.theta, 1000);
-}
 
 /**
  * @brief Run four alliance-goal scoring cycles from the selected quadrant.
@@ -232,10 +177,7 @@ void four_pin_auto(const autonquadrant quadrant) {
     const double initialHeading = ySign > 0 ? 180 : 0;
     chassis.setPose(initialX * xSign, initialY * ySign, initialHeading);
     const lemlib::Pose initPose = chassis.getPose();
-    score_and_matchload_one_alliance(1, true, quadrant, initPose);
-    score_and_matchload_one_alliance(2, true, quadrant, initPose);
-    score_and_matchload_one_alliance(4, true, quadrant, initPose);
-    score_and_matchload_one_alliance(6, true, quadrant, initPose);
+    
 }
 
 /**

@@ -9,12 +9,12 @@ using namespace pros;
 /** Competition controller. */
 Controller master(E_CONTROLLER_MASTER);
 /** Left and right drivetrain motor groups. */
-MotorGroup left_mg({-11, -12}, MotorGearset::blue);
-MotorGroup right_mg({19, 20}, MotorGearset::blue);
+MotorGroup left_mg({-11, -12}, MotorGearset::blue, MotorUnits::rotations);
+MotorGroup right_mg({19, 20}, MotorGearset::blue, MotorUnits::rotations);
 /** Physical drivetrain dimensions and motor configuration. */
 lemlib::Drivetrain drivetrainSettings(&left_mg,
 							  &right_mg,
-							  11.5, // temporary 
+							  11.5,
 							  lemlib::Omniwheel::NEW_325,
 							  450,
 							  8
