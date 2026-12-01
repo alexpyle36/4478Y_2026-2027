@@ -1,4 +1,6 @@
-#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "main.h"
+#include "4478Y/devices/devices.hpp"
+#include "4478Y/devices/distance.hpp"
 
 /**
  * @brief Bind each logical sensor direction to its physical distance sensor.

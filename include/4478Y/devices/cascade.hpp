@@ -16,7 +16,7 @@ struct scoreParams {
     int maxspeed = -1; ///< Maximum motor velocity; -1 selects the motor group's limit.
     bool inHalfPins = true; ///< Interpret the requested height in half-pin units.
     Goal goalType; ///< Goal-specific height offset to apply.
-    bool async = false; ///< Return immediately without waiting for the motion to complete.
+    bool async = true; ///< Return immediately without waiting for the motion to complete.
 };
 
 /** Options for manual cascade movement. */
@@ -63,7 +63,6 @@ class Cascade {
         double getHeight(int motorIndex);
 
         /** @return Maximum velocity supported by the configured motor gearing. */
-        int maxMotorSpeed();
 
         /** @return True if any cascade motor is at or above the overheat threshold. */
         bool isOverheated();
@@ -76,6 +75,8 @@ class Cascade {
 
         static const double startingHeight;
 
+        void cancelMotion();
+
     private:
         pros::MotorGroup motors;
 
@@ -85,8 +86,14 @@ class Cascade {
 
         static const double perimeter;
 
-        static bool isActive;
+        bool isActive = false;
 
         /** Run the closed-loop lift controller to a target or until timeout. */
-        void pid(double target, int maxSpeed, int timeout);
+        void pid();
+
+        double pidTarget = 0.0;
+
+        int pidMaxSpeed = 0;
+
+        int pidTimeout = 0;
 };

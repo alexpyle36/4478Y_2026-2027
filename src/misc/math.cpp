@@ -2,9 +2,8 @@
  * @file math.cpp
  * @brief Scalar and angle helpers shared across robot subsystems.
  */
-#include "4478Y/api.hpp" // IWYU pragma: keep
-
-using namespace pros;
+#include "4478Y/misc/math.hpp"
+#include <cmath>
 
 /**
  * @brief Apply one wrap adjustment to a value outside the requested range.
@@ -18,8 +17,8 @@ using namespace pros;
  * not fully normalized.
  */
 double wrap(const double a, const double min, const double max) {
-	if (a < min) return a + max;
-	else if (a >= max) return a - std::abs(max - min);
+	if (a < min) return a + fabs(max - min);
+	else if (a >= max) return a - fabs(max - min);
 	else return a;
 }
 

@@ -2,8 +2,11 @@
  * @file initialize.cpp
  * @brief Startup sequence and operator-facing telemetry tasks.
  */
-#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "main.h"  // IWYU pragma: keep
+#include "4478Y/competition/autonRoutes.hpp"
+#include "4478Y/competition/initialize.hpp"
 #include "4478Y/devices/devices.hpp"
+#include "4478Y/misc/math.hpp"
 
 using namespace pros;
 
@@ -72,7 +75,7 @@ void initialize_fn() {
     lcd::initialize();
     chassis.calibrate();
     Task mainDisp(mainDisp_fn);
-    claw.setClaw(Claw::CLOSED);
+    claw.setState(Pneumatic::CLOSED);
     cascade.setZeroPos(0);
     left_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);

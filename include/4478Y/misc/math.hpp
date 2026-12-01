@@ -4,10 +4,7 @@
  * @file math.hpp
  * @brief Shared scalar and angle utility declarations.
  */
-#include "main.h" // IWYU pragma: keep
-#include "lemlib/api.hpp" // IWYU pragma: keep
-
-using namespace pros;
+#include <numbers>
 
 /**
  * @brief Apply one wrap adjustment to a value outside the requested range.
@@ -29,4 +26,13 @@ double wrapRadians(double angle);
 double wrapDegrees(double angle);
 
 /** Number of millimeters per inch, used by distance-sensor geometry. */
-constexpr double MMTOIN = 25.4;
+constexpr double MM_TO_IN = 25.4;
+
+/** Number of inches per millimeter, used by distance-sensor geometry. */
+constexpr double IN_TO_MM = 25.4;
+
+/** Number of degrees per radian, used by trigonometry. */
+constexpr float DEG_TO_RAD = (std::numbers::pi_v<float> / 180.0f);
+
+/** Number of radians per degree, used by trigonometry. */
+constexpr float RAD_TO_DEG = (180.0f / std::numbers::pi_v<float>);

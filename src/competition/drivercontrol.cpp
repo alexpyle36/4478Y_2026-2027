@@ -2,7 +2,10 @@
  * @file drivercontrol.cpp
  * @brief Controller input mapping for driver-operated robot functions.
  */
-#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "main.h" // IWYU pragma: keep
+#include "4478Y/competition/driverControl.hpp"
+#include "4478Y/devices/devices.hpp"
+#include "4478Y/devices/pneumatics.hpp"
 
 using namespace pros;
 
@@ -12,7 +15,7 @@ lemlib::ExpoDriveCurve throttle_curve(3, // Out of 127
                                       1.015
 );
 /** Expo response curve for the steering joystick axis. */
-lemlib::ExpoDriveCurve steer_curve(4, // Out of 127
+lemlib::ExpoDriveCurve steer_curve(6, // Out of 127
                                    12, // Out of 127
                                    1.08
 );
@@ -28,8 +31,14 @@ void buttons_fn() {
 		const bool buttonL1 = master.get_digital(E_CONTROLLER_DIGITAL_L1);
 		const bool buttonR1 = master.get_digital(E_CONTROLLER_DIGITAL_R1);
 		const bool buttonB = master.get_digital_new_press(E_CONTROLLER_DIGITAL_B);
+		const bool buttonX = master.get_digital_new_press(E_CONTROLLER_DIGITAL_X);
+		const bool buttonA = master.get_digital_new_press(E_CONTROLLER_DIGITAL_A);
 
-		if (buttonB) claw.setClaw(claw.getState() == Claw::CLOSED ? Claw::OPEN : Claw::CLOSED);
+		if (buttonB) claw.setState(claw.getState() == Pneumatic::CLOSED ? Pneumatic::OPEN : Pneumatic::CLOSED);
+
+		if (buttonX) pullToggle.setState(pullToggle.getState() == Pneumatic::CLOSED ? Pneumatic::OPEN : Pneumatic::CLOSED);
+
+		if (buttonX) toggleLock.setState(toggleLock.getState() == Pneumatic::CLOSED ? Pneumatic::OPEN : Pneumatic::CLOSED);
 
 		if (buttonR1 && !buttonL1) cascade.move();
 		else if (buttonL1 && !buttonR1) cascade.move({.up = false});

@@ -2,7 +2,11 @@
  * @file pid.cpp
  * @brief Chassis motion routines used to evaluate lateral and angular control.
  */
-#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "main.h"
+#include "4478Y/competition/initialize.hpp"
+#include "4478Y/devices/devices.hpp"
+#include "4478Y/misc/pid.hpp"
+#include <cmath>
 
 using namespace pros;
 
@@ -14,7 +18,32 @@ using namespace pros;
  * Run this routine in a safe test area with sufficient clearance for the
  * selected movements.
  */
-void PID_tuning(const PID type, const double expected) {
+
+PID::PID(float kP, float kI, float kD, float windupRange, bool signFlipReset) : 
+	kP(kP), kI(kI), kD(kD), windupRange(windupRange), signFlipReset(signFlipReset) {}
+
+float PID::update(float error) {
+	if (fabsf(error) < windupRange && windupRange > 0.0f) {
+		integral += error;
+	}
+	
+	const float deltaError = error - prevError;
+
+	if (prevError != 0.0f && std::signbit(error) != std::signbit(prevError) && signFlipReset) {
+		integral = 0.0f;
+	}
+
+	prevError = error;
+
+	return kP * error + kI * integral + kD * deltaError;
+}
+
+void PID::reset() {
+	prevError = 0.0f;
+	integral = 0.0f;
+}
+
+void PID_tuning(const pid_type type, const double expected) {
 	chassis.setPose(0, 0, 0);
 	Task pidErrorDisp_task(pidErrorDisp_fn);
 	switch (type) {

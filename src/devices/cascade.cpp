@@ -1,4 +1,13 @@
-#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "main.h" // IWYU pragma: keep
+#include "4478Y/devices/cascade.hpp"
+#include "4478Y/devices/devices.hpp"
+#include "4478Y/misc/helperFunctions.hpp"
+#include "4478Y/misc/pid.hpp"
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+
+using namespace pros;
 
 /** Nominal vertical height represented by one pin unit, in inches. */
 const double pinHeight = 6.5;
@@ -12,28 +21,6 @@ const double Cascade::startingHeight = 3.0;
 const double Cascade::perimeter =
 	1.2 * M_PI;
 
-/** Return true when cascade is in motion, false when the lift is stationary. */
-bool Cascade::isActive = false;
-
-/**
- * @brief Return the supported free-speed limit for the lift motor group.
- * @return Nominal motor velocity in RPM, or zero when gearing is invalid/mixed.
- */
-int Cascade::maxMotorSpeed() {
-	const auto gearings = motors.get_gearing_all();
-	if (gearings.empty() || gearings.front() == MotorGears::invalid) return 0;
-
-	const auto gearing = gearings.front();
-	for (const auto motorGearing : gearings) {
-		if (motorGearing != gearing) return 0;
-	}
-
-	if (gearing == MotorGears::red) return 100;
-	if (gearing == MotorGears::green) return 200;
-	if (gearing == MotorGears::blue) return 600;
-	return 0;
-}
-
 /** Convert linear lift travel in inches to motor-shaft degrees. */
 const int Cascade::inchesToDegrees(const double inches) {
 	return std::round((inches * 360 * 3.0) / perimeter);
@@ -44,6 +31,8 @@ const double Cascade::degreesToInches(const double deg) {
 	return (deg * perimeter) / (360 * 3.0);
 }
 
+
+
 /**
  * @brief Run the lift PID loop until the target is reached or time expires.
  * @param target Target height in inches.
@@ -53,21 +42,18 @@ const double Cascade::degreesToInches(const double deg) {
  * PID output is interpreted as linear travel rate, converted to motor RPM, and
  * clamped to the configured motor limit before being sent to the motor group.
  */
-void Cascade::pid(const double target, const int maxSpeed, const int timeout) {
-	lemlib::PID pid(4, 0, 7);
+void Cascade::pid() {
+	PID pid(4, 0, 7);
 	while (isActive) {
 		pros::delay(10);
 	}
 	const std::uint32_t startTime = pros::millis();
 	isActive = true;
 	while (true) {
-		const double error = target - getHeightAll();
-		if (std::abs(error) <= 0.1) {
-			brake();
-			isActive = false;
-			break;
-		}
-		if (pros::millis() - startTime >= static_cast<std::uint32_t>(timeout)) {
+		const double error = pidTarget - getHeightAll();
+		if ((std::abs(error) <= 0.1)
+				|| (pros::millis() - startTime >= static_cast<std::uint32_t>(pidTimeout))
+				|| (isActive == false)) {
 			brake();
 			isActive = false;
 			break;
@@ -76,7 +62,8 @@ void Cascade::pid(const double target, const int maxSpeed, const int timeout) {
 		double velocityRpm = outputInchesPerSecond * 60 / perimeter;
 		if (std::abs(velocityRpm) < 1) velocityRpm = error > 0 ? 1 : -1;
 		const int velocity = static_cast<int>(std::round(velocityRpm));
-		motors.move_velocity(std::max(-maxSpeed, std::min(velocity, maxSpeed)));
+		motors.move_velocity(std::max(-pidMaxSpeed, 
+												std::min(velocity, pidMaxSpeed)));
 		pros::delay(10);
 	}
 }
@@ -102,12 +89,19 @@ void Cascade::score(double height, const int timeout, const scoreParams params) 
 		}
 		height *= pinHeight / 2;
 	}
-	const int motorMaxSpeed = maxMotorSpeed();
+	const int motorMaxSpeed = motorMaxRPM(motors);
 	const int speedLimit = params.maxspeed == -1
 		? motorMaxSpeed
 		: std::min(std::abs(params.maxspeed), motorMaxSpeed);
 	height = std::max(0.0, height);
-	pid(height, speedLimit, timeout);
+	pidTarget = height;
+	pidMaxSpeed = speedLimit;
+	pidTimeout = timeout;
+	if (params.async) {
+		Task pid_task([this]() { pid(); });
+	} else {
+		pid();
+	}
 }	
 
 /** Set all lift motor encoders so the measured mechanism height is `inches`. */
@@ -120,7 +114,7 @@ void Cascade::move(const moveParams params) {
 	while (isActive) {
 		pros::delay(10);
 	}
-	const int maxSpeed = maxMotorSpeed();
+	const int maxSpeed = motorMaxRPM(motors);
 	const int speed = params.maxspeed == -1
 		? maxSpeed
 		: std::min(std::abs(params.maxspeed), maxSpeed);
@@ -166,6 +160,11 @@ void Cascade::waitUntilDone() {
 	while (isActive) {
 		pros::delay(10);
 	}
+}
+
+void Cascade::cancelMotion() {
+	isActive = false;
+	brake();
 }
 
 /** @return True when the cascade is actively moving. */

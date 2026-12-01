@@ -5,7 +5,8 @@
  * Field positions are expressed in inches and use LemLib's field coordinate
  * convention. Quadrant-specific routes mirror these base coordinates.
  */
-#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "main.h" // IWYU pragma: keep
+#include "4478Y/competition/autonRoutes.hpp"
 #include "4478Y/devices/devices.hpp"
 
 using namespace pros;
@@ -39,7 +40,7 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         cascade.score(0, 
                       500, 
                       {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-        claw.setClaw(Claw::OPEN);
+        claw.setState(Pneumatic::OPEN);
         delay(200);
         // Matchloader pin 1
         chassis.setPose(-27, 25, chassis.getPose().theta);
@@ -52,7 +53,7 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         chassis.moveToPoint(0, 0, 850);
         chassis.waitUntilDone();
         chassis.setPose(0, 6, chassis.getPose().theta);
-        claw.setClaw(Claw::CLOSED);
+        claw.setState(Pneumatic::CLOSED);
         delay(200);
         // Alliance goal pin 2
         chassis.moveToPoint(-5, 18, 800, {.forwards = false});
@@ -63,7 +64,7 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         chassis.moveToPoint(-30, 18, 1300);
         chassis.waitUntilDone();
         cascade.score(0, 500);
-        claw.setClaw(Claw::OPEN);
+        claw.setState(Pneumatic::OPEN);
         delay(100);
         // Matchloader pin 2
         chassis.moveToPoint(30, 25, 1000, {.forwards = false, .minSpeed = 70, .earlyExitRange = 2});
@@ -73,7 +74,7 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         chassis.setPose(0, 25, chassis.getPose().theta);
         chassis.moveToPoint(0, 0, 850);
         chassis.waitUntilDone();
-        claw.setClaw(Claw::CLOSED);
+        claw.setState(Pneumatic::CLOSED);
         chassis.setPose(0, 9, chassis.getPose().theta);
         delay(100);
         // Alliance goal pin 3
@@ -84,7 +85,7 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         chassis.turnToHeading(270, 1000);
         chassis.moveToPoint(-30, 20, 1400);
         chassis.waitUntilDone();
-        claw.setClaw(Claw::OPEN);
+        claw.setState(Pneumatic::OPEN);
         delay(100);
         chassis.moveToPoint(0, 24, 800, {.forwards = false});
     } else {
@@ -97,7 +98,7 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         chassis.waitUntil(17);
         cascade.score(6, 1000);
         chassis.waitUntilDone();
-        claw.setClaw(Claw::OPEN);
+        claw.setState(Pneumatic::OPEN);
         delay(100);
         // Matchloader pin 1
         chassis.moveToPoint(0, 24, 1200, {.forwards = false});
@@ -105,7 +106,7 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         chassis.turnToHeading(180, 500);
         chassis.moveToPoint(0, 4, 850);
         chassis.waitUntilDone();
-        claw.setClaw(Claw::CLOSED);
+        claw.setState(Pneumatic::CLOSED);
         chassis.setPose(chassis.getPose().x, 6, chassis.getPose().theta);
         delay(200);
         // Alliance goal pin 2
@@ -116,7 +117,7 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         chassis.waitUntil(27);
         cascade.score(12, 1000);
         chassis.waitUntilDone();
-        claw.setClaw(Claw::OPEN);
+        claw.setState(Pneumatic::OPEN);
         delay(100);
         // Matchloader pin 2
         chassis.moveToPoint(0, 22, 800, {.forwards = false});
@@ -124,7 +125,7 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         chassis.turnToHeading(180, 500);
         chassis.moveToPoint(0, 4, 850);
         chassis.waitUntilDone();
-        claw.setClaw(Claw::CLOSED);
+        claw.setState(Pneumatic::CLOSED);
         chassis.setPose(chassis.getPose().x, 6, chassis.getPose().theta);
         delay(200);
         // Alliance goal pin 3
@@ -135,7 +136,7 @@ void three_pin_match_auto(const autonquadrant quadrant) {
         chassis.waitUntil(27);
         cascade.score(34, 1000);
         chassis.waitUntilDone();
-        claw.setClaw(Claw::OPEN);
+        claw.setState(Pneumatic::OPEN);
         delay(100);
         chassis.moveToPoint(0, 22, 1000, {.forwards = false});
     }
@@ -194,7 +195,7 @@ void seven_pin_skills_auto() {
     chassis.turnToHeading(180, 500);
     chassis.moveToPoint(-4, 4, 850);
     chassis.waitUntilDone();
-    claw.setClaw(Claw::CLOSED);
+    claw.setState(Pneumatic::CLOSED);
     chassis.setPose(chassis.getPose().x + 2, 6, chassis.getPose().theta);
     delay(200);
     // Alliance goal pin 4
@@ -205,7 +206,7 @@ void seven_pin_skills_auto() {
     chassis.waitUntil(27);
     cascade.score(50, 1000);
     chassis.waitUntilDone();
-    claw.setClaw(Claw::OPEN);
+    claw.setState(Pneumatic::OPEN);
     delay(100);
     // Matchloader pin 4
     chassis.moveToPoint(0, 22, 1000, {.forwards = false});
@@ -213,7 +214,7 @@ void seven_pin_skills_auto() {
     chassis.turnToHeading(180, 500);
     chassis.moveToPoint(4, 2, 850);
     chassis.waitUntilDone();
-    claw.setClaw(Claw::CLOSED);
+    claw.setState(Pneumatic::CLOSED);
     chassis.setPose(chassis.getPose().x - 4, 6, chassis.getPose().theta);
     delay(200);
     // Middle goal pin 1
@@ -224,7 +225,7 @@ void seven_pin_skills_auto() {
     chassis.waitUntil(30);
     cascade.score(34, 1000);
     chassis.waitUntilDone();
-    claw.setClaw(Claw::OPEN);
+    claw.setState(Pneumatic::OPEN);
     delay(100);
 }
 
@@ -255,7 +256,7 @@ void AWPAuton(const autonquadrant quadrant) {
     chassis.moveToPoint(-47, 23.5, 1000);
     cascade.score(1, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     chassis.waitUntilDone();
-    claw.setClaw(Claw::OPEN);
+    claw.setState(Pneumatic::OPEN);
     cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     chassis.setPose(-47, 23.5, chassis.getPose().theta);
     chassis.moveToPoint(-47, 59, 2000, {.forwards = false});
@@ -267,14 +268,14 @@ void AWPAuton(const autonquadrant quadrant) {
     chassis.moveToPoint(-60, 59, 1000);
     chassis.waitUntilDone();
     chassis.setPose(-60, 59, chassis.getPose().theta);
-    claw.setClaw(Claw::CLOSED);
+    claw.setState(Pneumatic::CLOSED);
     delay(200);
     /*chassis.setPose(initialX * xSign, initialY * ySign, initialHeading);
     chassis.moveToPoint(47 * xSign, 23.5 * ySign, 750);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
     chassis.waitUntilDone();
     cascade.score(0, 500, {.goalType = Goal::ALLIANCE});
-    claw.setClaw(Claw::OPEN);
+    claw.setState(Pneumatic::OPEN);
     cascade.score(1, 100, {.goalType = Goal::ALLIANCE});
     chassis.moveToPoint(50 * xSign, 59 * ySign, 1500, {.forwards = false});
     cascade.score(0, 1000);
@@ -283,7 +284,7 @@ void AWPAuton(const autonquadrant quadrant) {
     chassis.setPose(chassis.getPose().x, 59 * ySign, chassis.getPose().theta);
     chassis.moveToPoint(60 * xSign, 59 * ySign, 500);
     chassis.waitUntilDone();
-    claw.setClaw(Claw::CLOSED);
+    claw.setState(Pneumatic::CLOSED);
     delay(200);
     chassis.waitUntilDone();
     chassis.moveToPoint(50 * xSign, 59 * ySign, 750, {.forwards = false});
@@ -292,7 +293,7 @@ void AWPAuton(const autonquadrant quadrant) {
     cascade.score(2, 500, {.goalType = Goal::ALLIANCE});
     chassis.waitUntilDone();
     cascade.score(1, 500, {.goalType = Goal::ALLIANCE});
-    claw.setClaw(Claw::OPEN);
+    claw.setState(Pneumatic::OPEN);
     delay(100);*/
 }
 

@@ -2,7 +2,11 @@
  * @file devices.cpp
  * @brief Hardware instances and implementations of robot subsystems.
  */
-#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "4478Y/devices/pneumatics.hpp"
+#include "main.h" // IWYU pragma: keep
+#include "lemlib/api.hpp" // IWYU pragma: keep
+#include "4478Y/competition/driverControl.hpp"
+#include "4478Y/devices/devices.hpp"
 
 using namespace pros;
 
@@ -23,7 +27,11 @@ lemlib::Drivetrain drivetrainSettings(&left_mg,
 Imu imu(15);
 /** Pneumatic output and high-level claw interface. */
 adi::DigitalOut clawADI('A');
-Claw claw(clawADI);
+Pneumatic claw(clawADI);
+adi::DigitalOut toggleLockADI('B');
+Pneumatic toggleLock(toggleLockADI);
+adi::DigitalOut pullToggleADI('C');
+Pneumatic pullToggle(pullToggleADI);
 /** Four field-facing distance sensors and their shared interface. */
 Distance front_sensor(13);
 Distance right_sensor(14);

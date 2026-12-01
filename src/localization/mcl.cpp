@@ -4,13 +4,17 @@
  *
  * Each particle represents a candidate field pose with an associated weight.
  */
-#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "main.h" // IWYU pragma: keep
+#include "4478Y/localization/mcl.hpp"
 #include "lemlib/pose.hpp"
 #include "lemlib/util.hpp"
 #include "4478Y/misc/math.hpp"
+#include <cstddef>
+#include <cmath>
 #include <random>
 #include <vector>
-#include <cmath>
+
+using namespace pros;
 
 namespace {
     std::mt19937& getRng() {
@@ -24,6 +28,8 @@ namespace {
     }
 
 }
+
+const
 
 /** Create `N` zero-pose particles with a small initial weight. */
 std::vector<Particle> spawner(const int N) {
@@ -42,8 +48,8 @@ std::vector<Particle> spawner(const int N) {
 
 /** Generate an initial particle cloud uniformly across the field and heading. */
 std::vector<Particle> generator() {
-    std::uniform_real_distribution<double> randLoc(-72.0, 72.0);
-    std::uniform_real_distribution<double> randTheta(0.0, 360.0);
+    std::uniform_real_distribution<float> randLoc(-72.0f, 72.0f);
+    std::uniform_real_distribution<float> randTheta(0.0f, 360.0f);
     std::vector<Particle> particle = spawner(500);
     for (auto& p : particle) {
         p.x = randLoc(getRng());
@@ -59,12 +65,12 @@ std::vector<Particle> generator() {
  * @param ΔPose Odometry-derived change in x, y, and heading.
  */
 void teleport(std::vector<Particle>& particle, const deltaPose ΔPose) {
-    std::normal_distribution<double> linNoise(0.0, 0.15);
-    std::normal_distribution<double> thetaNoise(0.0, 0.4);
+    std::normal_distribution<float> linNoise(0.0f, 0.15f);
+    std::normal_distribution<float> thetaNoise(0.0f, 0.4f);
     for (auto& p : particle) {
         p.x = p.x + ΔPose.x + linNoise(getRng());
         p.y = p.y + ΔPose.y + linNoise(getRng());
-        const double theta = p.theta + ΔPose.theta + thetaNoise(getRng());
+        const float theta = p.theta + ΔPose.theta + thetaNoise(getRng());
         p.theta = wrap(theta, 0, 360);
     }
 }
@@ -92,19 +98,19 @@ std::vector<Particle> filter(const std::vector<Particle>& particle) {
  * @return A new cloud containing 500 selected particles.
  */
 std::vector<Particle> resample(const std::vector<Particle>& old_cloud) {
-    std::vector<double> weights;
+    std::vector<float> weights;
     weights.reserve(old_cloud.size());
     for (const auto& p : old_cloud) {
         weights.push_back(p.weight);
     }
 
     // Automatically normalizes weights and builds the cumulative table
-    std::discrete_distribution<size_t> weightWheel(weights.begin(), weights.end());
+    std::discrete_distribution<std::size_t> weightWheel(weights.begin(), weights.end());
 
     std::vector<Particle> new_cloud;
     new_cloud.reserve(500);
     for (int i = 0; i < 500; i++) {
-        size_t selectedIndex = weightWheel(getRng());
+        std::size_t selectedIndex = weightWheel(getRng());
         new_cloud.emplace_back(old_cloud[selectedIndex]);
     }
 
@@ -132,17 +138,18 @@ deltaPose poseError(const lemlib::Pose raycastingPose, const lemlib::Pose lastRa
  * @param raycastingPose Sensor-derived pose observation.
  */
 void weigh(std::vector<Particle>& particle, const lemlib::Pose& raycastingPose) {
-    const double linSigma = 2.0;
-    const double thetaSigma = 8.0;
+    constexpr float LIN_SIGMA = 2.0f;
+    constexpr float THETA_SIGMA = 8.0f;
     for (auto& p : particle) {
-        const double xError = raycastingPose.x - p.x;
-        const double yError = raycastingPose.y - p.y;
-        const double linError = std::sqrt(xError * xError + yError * yError);
-        const double linprob = std::exp(-linError * linError / (2.0 * linSigma * linSigma));
-        const double thetaError = lemlib::angleError(raycastingPose.theta, 
-                                                     p.theta);
-        const double thetaprob = std::exp(-thetaError * thetaError 
-            / (2.0 * thetaSigma * thetaSigma));
+        const float xError = raycastingPose.x - p.x;
+        const float yError = raycastingPose.y - p.y;
+        const float linError = std::sqrt(xError * xError + yError * yError);
+        const float linprob = std::exp(-linError * linError / (2.0 * LIN_SIGMA * LIN_SIGMA));
+        const float thetaError = lemlib::angleError(raycastingPose.theta, 
+                                                    p.theta,
+                                                    false);
+        const float thetaprob = std::exp(-thetaError * thetaError 
+            / (2.0 * THETA_SIGMA * THETA_SIGMA));
         p.weight = linprob * thetaprob;
     }
 }
@@ -155,29 +162,27 @@ void weigh(std::vector<Particle>& particle, const lemlib::Pose& raycastingPose) 
  */
 lemlib::Pose estimatePose(const std::vector<Particle>& particle, 
                           const lemlib::Pose& fallbackPose) {
-    double x = 0.0;
-    double y = 0.0;
-    double totalSin = 0.0;
-    double totalCos = 0.0;
-    double totalWeight = 0.0;
+    float x = 0.0;
+    float y = 0.0;
+    float totalSin = 0.0;
+    float totalCos = 0.0;
+    float totalWeight = 0.0;
     for (const auto& p : particle) {
         x += p.x * p.weight;
         y += p.y * p.weight;
-        const double rad = lemlib::degToRad(p.theta);
+        const float rad = lemlib::degToRad(p.theta);
         totalSin += std::sin(rad) * p.weight;
         totalCos += std::cos(rad) * p.weight;
         totalWeight += p.weight;
     }
-    const double finalRad = std::atan2(totalSin, totalCos);
-    const double finalTheta = wrapDegrees(lemlib::radToDeg(finalRad));
+    const float finalRad = std::atan2(totalSin, totalCos);
+    const float finalTheta = wrapDegrees(lemlib::radToDeg(finalRad));
     if (totalWeight == 0.0) {
         return fallbackPose;
     }
     x = x / totalWeight;
     y = y / totalWeight;
-    return {static_cast<float>(x), 
-            static_cast<float>(y), 
-            static_cast<float>(finalTheta)};
+    return {x, y, finalTheta};
 }
 
 /**

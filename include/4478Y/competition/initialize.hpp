@@ -11,9 +11,6 @@
 /** Background LCD and controller telemetry task. */
 extern pros::Task mainDisp;
 
-/** Motor-temperature threshold used by status reporting. */
-extern const int maxTemp;
-
 /** Setpoints consumed by the PID tuning telemetry task. */
 extern double expectedHeading;
 extern double expectedDistance;

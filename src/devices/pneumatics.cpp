@@ -1,10 +1,12 @@
-#include "4478Y/api.hpp" // IWYU pragma: keep
+#include "4478Y/devices/pneumatics.hpp"
+
+using namespace pros;
 
 /** Bind the claw controller to its pneumatic output. */
-Claw::Claw(adi::DigitalOut& pnuematic) : piston(pnuematic) {}
+Pneumatic::Pneumatic(adi::DigitalOut& pnuematic) : piston(pnuematic) {}
 
 /** Command the pneumatic output only when the requested state changes. */
-void Claw::setClaw(const clawState state) {
+void Pneumatic::setState(const clawState state) {
 	if (currentClawState != state) {
 		currentClawState = state;
 		piston.set_value(state);
@@ -12,6 +14,6 @@ void Claw::setClaw(const clawState state) {
 }
 
 /** @return The last claw state commanded through this object. */
-Claw::clawState Claw::getState() {
+Pneumatic::clawState Pneumatic::getState() {
 	return currentClawState;
 }

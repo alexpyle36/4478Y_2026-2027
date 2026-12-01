@@ -5,8 +5,11 @@
  * The state is (x, y, heading); position is measured in inches and heading is
  * stored internally in radians.
  */
-#include "4478Y/api.hpp" // IWYU pragma: keep
 #include "4478Y/localization/ekf.hpp" // IWYU pragma: keep
+#include "main.h"
+#include "4478Y/devices/devices.hpp"
+#include "4478Y/misc/math.hpp"
+#include <cmath>
 
 Ekf poseEkf;
 
