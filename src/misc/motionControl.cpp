@@ -116,13 +116,19 @@ void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
         double leftAvg = (left_mg.get_position(0) + left_mg.get_position(1)) / 2;
         double rightAvg = (right_mg.get_position(0) + right_mg.get_position(1)) / 2;
 
-        double medianPos = (leftAvg + rightAvg)/2;
+        // left reads negative in raw encoder terms (brain devices shows
+        // -443 for left, +443 for right after the same travel), so a plain
+        // (left+right)/2 cancels to ~0 and the pid never sees movement.
+        // use magnitudes, signed by the intended direction instead.
+        double medianPos = (std::fabs(leftAvg) + std::fabs(rightAvg)) / 2;
+        if (target < 0) medianPos = -medianPos;
         // drive motors are MotorUnits::degrees, so medianPos is already in
         // degrees - do NOT multiply by 360 again (that was correct only
         // when N's motors were in rotations). target is also in degrees.
         double processVariable = medianPos;
         
         error = target - processVariable;
+        pros::lcd::print(0, "L %.0f R %.0f med %.0f err %.0f", leftAvg, rightAvg, processVariable, error);
         
         // Track if robot has moved - for small movements, lower threshold and longer time
         // This prevents immediate exit at start while allowing small movements to work
@@ -257,9 +263,10 @@ static void drivePidTaskFn(void* rawArgs) {
         double leftAvg = (left_mg.get_position(0) + left_mg.get_position(1)) / 2;
         double rightAvg = (right_mg.get_position(0) + right_mg.get_position(1)) / 2;
 
-        // was (leftAvg + rightAvg) with no /2, and *360 - both wrong now
-        // that the motors are in degrees, not rotations.
-        double medianPos = (leftAvg + rightAvg) / 2;
+        // same sign-cancellation fix as sync drivePID: use magnitudes
+        // signed by the intended direction, not (left+right)/2.
+        double medianPos = (std::fabs(leftAvg) + std::fabs(rightAvg)) / 2;
+        if (target < 0) medianPos = -medianPos;
         double processVariable = medianPos;
         
         error = target - processVariable;
@@ -471,7 +478,7 @@ void driveProfiled(double inches, double maxSpeedPercent, double timeout)
         double sum = 0, velSum = 0;
         for (int i = 0; i < 4; i++)
         {
-            sum += motorRotations(*motors[i]) - startRot[i];
+            sum += std::fabs(motorRotations(*motors[i]) - startRot[i]);
             velSum += motors[i]->get_actual_velocity();
         }
         double progress = direction * (sum / 4.0); // rotations covered toward the target
