@@ -113,8 +113,8 @@ void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
     
     while (inGoal < goalsNeeded)
     {
-        double leftAvg = (left_mg.get_position(0) + left_mg.get_position(1)) / 2;
-        double rightAvg = (right_mg.get_position(0) + right_mg.get_position(1)) / 2;
+        double leftAvg = (leftF.get_position() + leftB.get_position()) / 2;
+        double rightAvg = (rightF.get_position() + rightB.get_position()) / 2;
 
         // left reads negative in raw encoder terms (brain devices shows
         // -443 for left, +443 for right after the same travel), so a plain
@@ -260,8 +260,8 @@ static void drivePidTaskFn(void* rawArgs) {
     bool hasMoved = false;
 
     while (inGoal < goalsNeeded && !drivePidStopRequested) {
-        double leftAvg = (left_mg.get_position(0) + left_mg.get_position(1)) / 2;
-        double rightAvg = (right_mg.get_position(0) + right_mg.get_position(1)) / 2;
+        double leftAvg = (leftF.get_position() + leftB.get_position()) / 2;
+        double rightAvg = (rightF.get_position() + rightB.get_position()) / 2;
 
         // same sign-cancellation fix as sync drivePID: use magnitudes
         // signed by the intended direction, not (left+right)/2.
