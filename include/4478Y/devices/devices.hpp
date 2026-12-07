@@ -9,6 +9,10 @@
 /** Competition controller used by driver-control and feedback code. */
 extern pros::Controller master;
 /** Left and right drivetrain motor groups. */
+extern pros::Motor leftF;
+extern pros::Motor leftB;
+extern pros::Motor rightF;
+extern pros::Motor rightB;
 extern pros::MotorGroup left_mg;
 extern pros::MotorGroup right_mg;
 extern pros::MotorGroup cascadeMotorGroup;
@@ -17,6 +21,7 @@ extern Cascade cascade;
 extern Pneumatic claw;
 extern Pneumatic pullToggle;
 extern Pneumatic toggleLock;
+extern pros::Distance front_sensor;
 extern DistanceSensors distanceSensors;
 /** Shared inertial sensor and LemLib chassis controller. */
 extern pros::Imu imu;

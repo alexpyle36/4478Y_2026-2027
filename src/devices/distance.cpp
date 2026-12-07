@@ -9,7 +9,8 @@
  * @param b Back-facing sensor.
  * @param l Left-facing sensor.
  */
-DistanceSensors::DistanceSensors(Distance& f, Distance& r, Distance& b, Distance& l) : front(f), right(r), back(b), left(l) {}
+DistanceSensors::DistanceSensors(pros::Distance& f, pros::Distance& r, pros::Distance& b, pros::Distance& l)
+	: front(f), right(r), back(b), left(l) {}
 
 /**
  * @brief Poll the selected sensor while the chassis is moving.
@@ -60,7 +61,7 @@ void DistanceSensors::findObject_fn() {
 				objectDetected = false;
 			}
 		}
-		delay(20);
+		pros::delay(20);
 	}
 }
 

@@ -27,19 +27,38 @@ lemlib::ExpoDriveCurve steer_curve(6, // Out of 127
  * when both or neither is held, the lift is braked.
  */
 void buttons_fn() {
+	int toggleState;
 	while (true) {
 		const bool buttonL1 = master.get_digital(E_CONTROLLER_DIGITAL_L1);
 		const bool buttonR1 = master.get_digital(E_CONTROLLER_DIGITAL_R1);
 		const bool buttonB = master.get_digital_new_press(E_CONTROLLER_DIGITAL_B);
 		const bool buttonX = master.get_digital_new_press(E_CONTROLLER_DIGITAL_X);
-		const bool buttonA = master.get_digital_new_press(E_CONTROLLER_DIGITAL_A);
+		const bool buttonL2 = master.get_digital_new_press(E_CONTROLLER_DIGITAL_L2);
+		const bool buttonR2 = master.get_digital_new_press(E_CONTROLLER_DIGITAL_R2);
+
+		if (buttonX + buttonL2 + buttonR2 <= 1) {
+			toggleState = (buttonX + buttonL2 * 2 + buttonR2 * 3); 
+		} else toggleState = 0;
 
 		if (buttonB) claw.setState(claw.getState() == Pneumatic::CLOSED ? Pneumatic::OPEN : Pneumatic::CLOSED);
 
-		if (buttonX) pullToggle.setState(pullToggle.getState() == Pneumatic::CLOSED ? Pneumatic::OPEN : Pneumatic::CLOSED);
+		if (toggleState == 1) {// down
+			pullToggle.setState(Pneumatic::CLOSED);
+			toggleLock.setState(Pneumatic::CLOSED);
+		}
 
-		if (buttonX) toggleLock.setState(toggleLock.getState() == Pneumatic::CLOSED ? Pneumatic::OPEN : Pneumatic::CLOSED);
+		if (toggleState == 2) {// sunroof
+			pullToggle.setState(Pneumatic::CLOSED);
+			delay(50);
+			toggleLock.setState(Pneumatic::OPEN);
+		}
 
+		if (toggleState == 3) {// pull toggle
+			toggleLock.setState(Pneumatic::CLOSED);
+			delay(50);
+			pullToggle.setState(Pneumatic::OPEN);
+		}
+		
 		if (buttonR1 && !buttonL1) cascade.move();
 		else if (buttonL1 && !buttonR1) cascade.move({.up = false});
 		else cascade.brake();

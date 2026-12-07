@@ -6,6 +6,7 @@
 #include "main.h" // IWYU pragma: keep
 #include "lemlib/api.hpp" // IWYU pragma: keep
 #include "4478Y/competition/driverControl.hpp"
+#include "pros/abstract_motor.hpp"
 #include "4478Y/devices/devices.hpp"
 
 using namespace pros;
@@ -13,20 +14,24 @@ using namespace pros;
 /** Competition controller. */
 Controller master(E_CONTROLLER_MASTER);
 /** Left and right drivetrain motor groups. */
-MotorGroup left_mg({-11, -12}, MotorGearset::blue, MotorUnits::rotations);
-MotorGroup right_mg({19, 20}, MotorGearset::blue, MotorUnits::rotations);
+Motor leftF(-11, MotorGearset::blue, MotorUnits::degrees);
+Motor leftB(-12, MotorGearset::blue, MotorUnits::degrees);
+Motor rightF(19, MotorGearset::blue, MotorUnits::degrees);
+Motor rightB(20, MotorGearset::blue, MotorUnits::degrees);
+MotorGroup left_mg({-11, -12}, MotorGearset::blue, MotorUnits::degrees);
+MotorGroup right_mg({19, 20}, MotorGearset::blue, MotorUnits::degrees);
 /** Physical drivetrain dimensions and motor configuration. */
 lemlib::Drivetrain drivetrainSettings(&left_mg,
 							  &right_mg,
 							  11.5,
-							  lemlib::Omniwheel::NEW_325,
+							  lemlib::Omniwheel::NEW_275,
 							  450,
 							  8
 );
 /** Chassis inertial sensor. */
 Imu imu(15);
 /** Pneumatic output and high-level claw interface. */
-adi::DigitalOut clawADI('A');
+adi::DigitalOut clawADI('A', HIGH);
 Pneumatic claw(clawADI);
 adi::DigitalOut toggleLockADI('B');
 Pneumatic toggleLock(toggleLockADI);
@@ -40,7 +45,7 @@ Distance left_sensor(17);
 DistanceSensors distanceSensors(front_sensor, right_sensor, back_sensor, left_sensor);
 /** Horizontal odometry sensor, cascade motor group, and lift controller. */
 Rotation horizontal_sensor(5);
-MotorGroup cascadeMotorGroup({1, -2, 9, -10}, MotorGearset::green);
+MotorGroup cascadeMotorGroup({1, -2, 9, -10}, MotorGearset::green, MotorUnits::degrees);
 Cascade cascade(cascadeMotorGroup);
 /** LemLib tracking-wheel and odometry configuration. */
 lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_sensor, lemlib::Omniwheel::NEW_2, 0.5);

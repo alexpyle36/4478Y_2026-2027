@@ -75,7 +75,6 @@ void initialize_fn() {
     lcd::initialize();
     chassis.calibrate();
     Task mainDisp(mainDisp_fn);
-    claw.setState(Pneumatic::CLOSED);
     cascade.setZeroPos(0);
     left_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
