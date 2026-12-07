@@ -6,6 +6,7 @@
 #include "4478Y/api.hpp" // IWYU pragma: keep
 #include "4478Y/devices/devices.hpp"
 #include "4478Y/devices/pneumatics.hpp"
+#include "4478Y/misc/motionControl.hpp"
 #include "lemlib/util.hpp"
 #include <cmath>
 #include <numbers>
@@ -31,7 +32,7 @@ struct pidParams{
 	int maxSpeed = 600;
 	std::uint32_t timeout = 60000;
 };
-
+ 
 void drive(const float target, const pidParams params = {}) {
 	float targetHeading = imu.get_heading();
 	const int motorRPM = motorMaxRPM(left_mg);
