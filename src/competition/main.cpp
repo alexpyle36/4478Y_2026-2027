@@ -174,7 +174,8 @@ void autonomous() {
 	//cascade.score(1, 10000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
 	//cascade.score(0, 1000);
 	//autonRoute(autonroute::match_three_pin, autonquadrant::topBlue);
-	claw.setState(Pneumatic::CLOSED);
+	drivePID(24);
+	/*claw.setState(Pneumatic::CLOSED);
 	chassis.setPose(0, 8, 0);
 	chassis.moveToPoint(0, 24, 1000);
 	cascade.score(1, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
@@ -199,7 +200,7 @@ void autonomous() {
 	cascade.waitUntilDone();
 	claw.setState(Pneumatic::OPEN);
 	delay(100);
-	chassis.moveToPoint(-6, 24, 1500, {.forwards = false}, false);
+	chassis.moveToPoint(-6, 24, 1500, {.forwards = false}, false);*/
 
 }
 
