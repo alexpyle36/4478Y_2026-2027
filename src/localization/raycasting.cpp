@@ -90,34 +90,34 @@ lemlib::Pose DistanceSensors::rayCasting(const lemlib::Pose& distPose, const boo
 		case Wall::North:
 			distX = ((((FIELD_LENGTH / 2) - (rDist + rVertOffset) * std::cos(distTheta))
 					+ ((FIELD_LENGTH / -2) + (lDist + lVertOffset) * std::cos(distTheta)))
-					/ 2) / MM_TO_IN;
+					/ 2) * MM_TO_IN;
 			distY = ((((FIELD_LENGTH / 2) - (fDist + fVertOffset) * std::cos(distTheta))
 					+ ((FIELD_LENGTH / -2) + (bDist + bVertOffset) * std::cos(distTheta)))
-					 / 2) / MM_TO_IN;
+					 / 2) * MM_TO_IN;
 			break;
 		case Wall::East:
 			distX = ((((FIELD_LENGTH / 2) - (fDist + fVertOffset) * std::cos(distTheta))
 			+ ((FIELD_LENGTH / -2) + (bDist + bVertOffset) * std::cos(distTheta)))
-			 / 2) / MM_TO_IN;
+			 / 2) * MM_TO_IN;
 			distY = ((((FIELD_LENGTH / 2) - (lDist + rVertOffset) * std::cos(distTheta))
 			+ ((FIELD_LENGTH / -2) + (rDist + rVertOffset) * std::cos(distTheta)))
-			 / 2) / MM_TO_IN;
+			 / 2) * MM_TO_IN;
 			break;
 		case Wall::South:
 			distX = ((((FIELD_LENGTH / 2) - (lDist + rVertOffset) * std::cos(distTheta))
 			+ ((FIELD_LENGTH / -2) + (rDist + rVertOffset) * std::cos(distTheta)))
-			/ 2) / MM_TO_IN;
+			/ 2) * MM_TO_IN;
 			distY = ((((FIELD_LENGTH / 2) - (bDist + bVertOffset) * std::cos(distTheta))
 			+ ((FIELD_LENGTH / -2) + (fDist + fVertOffset) * std::cos(distTheta)))
-			/ 2) / MM_TO_IN;
+			/ 2) * MM_TO_IN;
 			break;
 		case Wall::West:
 			distX = ((((FIELD_LENGTH / 2) - (bDist + bVertOffset) * std::cos(distTheta)) 
 			+ ((FIELD_LENGTH / -2) + (fDist + fVertOffset) * std::cos(distTheta)))
-			/ 2) / MM_TO_IN;
+			/ 2) * MM_TO_IN;
 			distY = ((((FIELD_LENGTH / 2) - (rDist + rVertOffset) * std::cos(distTheta))
 			+ ((FIELD_LENGTH / -2) + (lDist + lVertOffset) * std::cos(distTheta))) 
-			/ 2) / MM_TO_IN;
+			/ 2) * MM_TO_IN;
 			break;
 	}
 

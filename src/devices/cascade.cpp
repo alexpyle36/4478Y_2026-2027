@@ -59,7 +59,9 @@ void Cascade::pid() {
 			break;
 		}
 		const double outputInchesPerSecond = pid.update(static_cast<float>(error));
-		double velocityRpm = outputInchesPerSecond * 60 / perimeter;
+		// 1 motor rev moves the lift perimeter/3 inches (3-stage cascade),
+		// not a full perimeter, so divide by perimeter/3, not perimeter.
+		double velocityRpm = outputInchesPerSecond * 60 * 3.0 / perimeter;
 		if (std::abs(velocityRpm) < 1) velocityRpm = error > 0 ? 1 : -1;
 		const int velocity = static_cast<int>(std::round(velocityRpm));
 		motors.move_velocity(std::max(-pidMaxSpeed, 

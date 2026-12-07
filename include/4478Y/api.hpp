@@ -14,6 +14,7 @@
 #include "4478Y/localization/more.hpp" // IWYU pragma: keep
 #include "4478Y/misc/helperFunctions.hpp" // IWYU pragma: keep
 #include "4478Y/misc/pid.hpp" // IWYU pragma: keep
+#include "4478Y/misc/motionControl.hpp" // IWYU pragma: keep
 #include "4478Y/misc/math.hpp" // IWYU pragma: keep
 #include <algorithm> // IWYU pragma: keep
 #include <cmath> // IWYU pragma: keep

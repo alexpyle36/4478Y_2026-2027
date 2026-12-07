@@ -31,7 +31,7 @@ lemlib::Drivetrain drivetrainSettings(&left_mg,
 /** Chassis inertial sensor. */
 Imu imu(15);
 /** Pneumatic output and high-level claw interface. */
-adi::DigitalOut clawADI('A', HIGH);
+adi::DigitalOut clawADI('A');
 Pneumatic claw(clawADI);
 adi::DigitalOut toggleLockADI('B');
 Pneumatic toggleLock(toggleLockADI);

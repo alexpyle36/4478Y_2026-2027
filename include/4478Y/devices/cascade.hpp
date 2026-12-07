@@ -15,7 +15,7 @@ enum class Goal {
 struct scoreParams {
     int maxspeed = -1; ///< Maximum motor velocity; -1 selects the motor group's limit.
     bool inHalfPins = true; ///< Interpret the requested height in half-pin units.
-    Goal goalType; ///< Goal-specific height offset to apply.
+    Goal goalType = Goal::ALLIANCE; ///< Goal-specific height offset to apply.
     bool async = true; ///< Return immediately without waiting for the motion to complete.
 };
 
