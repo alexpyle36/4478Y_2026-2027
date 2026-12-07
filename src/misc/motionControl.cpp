@@ -117,7 +117,10 @@ void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
         double rightAvg = (right_mg.get_position(0) + right_mg.get_position(1)) / 2;
 
         double medianPos = (leftAvg + rightAvg)/2;
-        double processVariable = medianPos * 360;
+        // drive motors are MotorUnits::degrees, so medianPos is already in
+        // degrees - do NOT multiply by 360 again (that was correct only
+        // when N's motors were in rotations). target is also in degrees.
+        double processVariable = medianPos;
         
         error = target - processVariable;
         
@@ -191,9 +194,10 @@ void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
     right_mg.brake();
 
     // Claw mode: close whether the sensor tripped or the drive just finished/timed out
+    // ::claw is the global Pneumatic - the bool param named claw shadows it.
     if (claw == true)
     {
-        
+        ::claw.setState(Pneumatic::CLOSED);
     }
 }
 
@@ -253,8 +257,10 @@ static void drivePidTaskFn(void* rawArgs) {
         double leftAvg = (left_mg.get_position(0) + left_mg.get_position(1)) / 2;
         double rightAvg = (right_mg.get_position(0) + right_mg.get_position(1)) / 2;
 
-        double medianPos = (leftAvg + rightAvg);
-        double processVariable = medianPos * 360;
+        // was (leftAvg + rightAvg) with no /2, and *360 - both wrong now
+        // that the motors are in degrees, not rotations.
+        double medianPos = (leftAvg + rightAvg) / 2;
+        double processVariable = medianPos;
         
         error = target - processVariable;
         

@@ -25,10 +25,10 @@ double wrapRadians(double angle);
 /** Wrap an angle in degrees into the interval [0, 360). */
 double wrapDegrees(double angle);
 
-/** Number of millimeters per inch, used by distance-sensor geometry. */
-constexpr double MM_TO_IN = 25.4;
-
 /** Number of inches per millimeter, used by distance-sensor geometry. */
+constexpr double MM_TO_IN = 1.0 / 25.4;
+
+/** Number of millimeters per inch, used by distance-sensor geometry. */
 constexpr double IN_TO_MM = 25.4;
 
 /** Number of degrees per radian, used by trigonometry. */

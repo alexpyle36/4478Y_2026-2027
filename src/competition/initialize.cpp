@@ -29,7 +29,9 @@ void mainDisp_fn() {
         if (cascade.isOverheated()) {
             overheated += 1;
         }
-        if (left_mg.is_over_temp(0) >= maxTemp || left_mg.is_over_temp(1) >= maxTemp || right_mg.is_over_temp(0) >= maxTemp || right_mg.is_over_temp(1) >= maxTemp) {
+        // is_over_temp() returns a bool, so comparing it to maxTemp (50)
+        // was always false. use get_temperature() for the actual reading.
+        if (left_mg.get_temperature(0) >= maxTemp || left_mg.get_temperature(1) >= maxTemp || right_mg.get_temperature(0) >= maxTemp || right_mg.get_temperature(1) >= maxTemp) {
             overheated += 2;
         }
         if (!autonIsRuning) {
@@ -75,6 +77,7 @@ void initialize_fn() {
     lcd::initialize();
     chassis.calibrate();
     Task mainDisp(mainDisp_fn);
+    claw.setState(Pneumatic::CLOSED);
     cascade.setZeroPos(0);
     left_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
