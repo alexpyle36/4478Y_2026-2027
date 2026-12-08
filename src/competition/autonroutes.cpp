@@ -182,10 +182,14 @@ void left3_4_match_auto() {
     drivePIDAsync(10, 50, 500); // small push into the goal
     cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     claw.setState(Pneumatic::OPEN);
-    delay(200);
-    // --- back up from the goal, go to the loader ---
-    chassis.turnToHeading(290, 1000);
-    drivePID(-22, 100, 1050); // back up from the goal (N: -30)
+    delay(500); // let the async push finish before the turn
+    // --- drive to the staging point (-31,28), go to the loader ---
+    // turn MUST be synchronous: LemLib turns are async by default, and a
+    // still-running turn fights the drivePID (backup of a couple inches,
+    // wrong-way turn, oscillation - seen Dec 8). forward, not backward:
+    // facing 270 (-x), drivePID(-22) would travel +x, away from (-31,28).
+    chassis.turnToHeading(270, 1000, {}, false);
+    drivePID(22, 100, 1050); // forward to (-31,28)
     cascade.score(0, 500);
     chassis.setPose(-27, 25, chassis.getPose().theta);
     chassis.moveToPose(30, 25, 180, 1000, {.minSpeed = 100}, false); // into the loader, high minSpeed (N: -75,61,270, minSpeed 100)
@@ -198,11 +202,11 @@ void left3_4_match_auto() {
     drivePIDAsync(10, 50, 500);
     cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     claw.setState(Pneumatic::OPEN);
-    delay(100);
+    delay(500); // let the async push finish before the sync drive starts
     // --- back up, loader again ---
     drivePID(-28, 100, 800); // back up from the goal (N: -28)
     cascade.score(0, 500);
-    chassis.turnToHeading(180, 1000);
+    chassis.turnToHeading(180, 1000, {}, false);
     chassis.setPose(0, 25, chassis.getPose().theta);
     chassis.moveToPose(0, 0, 180, 850, {.minSpeed = 100}, false); // into the loader (N: -75,61,-90, minSpeed 100)
     claw.setState(Pneumatic::CLOSED);
@@ -213,7 +217,8 @@ void left3_4_match_auto() {
     chassis.moveToPose(0, 20, 270, 1000, {.minSpeed = 80}, false); // to the goal
     drivePIDAsync(10, 50, 500);
     cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-    chassis.turnToHeading(270, 1000);
+    delay(500); // let the async push finish before the turn
+    chassis.turnToHeading(270, 1000, {}, false);
     chassis.moveToPose(-30, 20, 270, 1400, {.minSpeed = 80}, false);
     claw.setState(Pneumatic::OPEN);
     delay(100);
@@ -242,9 +247,11 @@ void right3_4_match_auto() {
     drivePIDAsync(10, 50, 500);
     cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE, .async = false});
     claw.setState(Pneumatic::OPEN);
-    delay(200);
+    delay(500); // let the async push finish before the turn
     // --- back up from the goal, go to the loader ---
-    chassis.turnToHeading(270, 1000);
+    // turn MUST be synchronous (see left route note): async turn + sync
+    // drivePID fight each other.
+    chassis.turnToHeading(270, 1000, {}, false);
     drivePID(-22, 100, 1050);
     cascade.score(0, 500);
     chassis.setPose(-33, 25, chassis.getPose().theta);
@@ -258,11 +265,11 @@ void right3_4_match_auto() {
     drivePIDAsync(10, 50, 500);
     cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     claw.setState(Pneumatic::OPEN);
-    delay(100);
+    delay(500); // let the async push finish before the sync drive starts
     // --- back up, loader again ---
     drivePID(-28, 100, 800);
     cascade.score(0, 500);
-    chassis.turnToHeading(180, 1000);
+    chassis.turnToHeading(180, 1000, {}, false);
     chassis.setPose(0, 25, chassis.getPose().theta);
     /*chassis.moveToPose(0, 0, 180, 850, {.minSpeed = 100}, false);
     claw.setState(Pneumatic::CLOSED);
