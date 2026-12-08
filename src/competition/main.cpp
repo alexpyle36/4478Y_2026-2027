@@ -174,7 +174,7 @@ void autonomous() {
 	//cascade.score(1, 10000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
 	//cascade.score(0, 1000);
 	//autonRoute(autonroute::match_three_pin, autonquadrant::topBlue);
-	drivePID(24); // 24 in = 3.70 motor rotations (2.75" wheel, 36:48 gearing)
+	autonRoute(autonroute::right3_4, autonquadrant::topRed);
 	/*claw.setState(Pneumatic::CLOSED);
 	chassis.setPose(0, 8, 0);
 	chassis.moveToPoint(0, 24, 1000);

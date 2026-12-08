@@ -26,7 +26,14 @@ const double Cascade::startingHeight = 3.0;
 // 1.2" below is the OLD guess, kept until that measurement is in.
 // N does not help here: N's casGoTo() is raw degrees (top 3450 deg) tuned
 // on N's own spool, so do NOT copy N's 600/1300/1900 numbers to this bot.
-const double spoolDiameterIn = 1.2; // TODO: measure screw-circle diameter
+// Photo estimate (Dec 8): string wraps 4x #8 screws in the 36T gear holes,
+// adjacent screws ~0.65" apart -> square perimeter ~2.6" + pi*0.164" corners
+// = ~3.1" per motor rev -> spool diameter ~3.1/pi = 1.0".
+// That makes 1 half-pin (3.25" lift, /3 cascade) ~= 1117 motor deg,
+// 1 pin ~= 2235 deg, 7 pins ~= 9120 deg.
+// CALIBRATE: run cascade to 3600 deg from bottom, measure actual lift.
+// If it lifts H inches, real spool = 1.0 * H / 10.3 - plug it in here.
+const double spoolDiameterIn = 1.0;
 /** Effective lift travel per motor revolution, in inches. */
 const double Cascade::perimeter =
 	spoolDiameterIn * M_PI;
