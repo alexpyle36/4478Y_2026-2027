@@ -174,7 +174,7 @@ void autonomous() {
 	//cascade.score(1, 10000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
 	//cascade.score(0, 1000);
 	//autonRoute(autonroute::match_three_pin, autonquadrant::topBlue);
-	autonRoute(autonroute::right3_4, autonquadrant::topRed);
+	right3_4_match_auto(); // right side, no quadrant - called directly
 	/*claw.setState(Pneumatic::CLOSED);
 	chassis.setPose(0, 8, 0);
 	chassis.moveToPoint(0, 24, 1000);

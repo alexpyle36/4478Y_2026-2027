@@ -453,11 +453,5 @@ void autonRoute(autonroute route, autonquadrant quadrant) {
         case autonroute::four_pin:
             four_pin_auto(quadrant);
             break;
-        case autonroute::left3_4:
-            left3_4_match_auto();
-            break;
-        case autonroute::right3_4:
-            right3_4_match_auto();
-            break;
 	};
 }

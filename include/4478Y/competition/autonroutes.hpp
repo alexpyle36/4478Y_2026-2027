@@ -7,9 +7,7 @@ enum class autonroute {
     match_three_pin = 1, ///< Three-pin match strategy.
     skills_seven_pin = 2, ///< Seven-pin skills strategy.
     AWP = 3, ///< Autonomous-win-point strategy.
-    four_pin = 4, ///< Four-alliance-goal strategy.
-    left3_4 = 5, ///< Left-side 3-pin match route, N left3_4 style.
-    right3_4 = 6 ///< Right-side 3-pin match route, mirror of left3_4.
+    four_pin = 4 ///< Four-alliance-goal strategy.
 };
 
 /**
