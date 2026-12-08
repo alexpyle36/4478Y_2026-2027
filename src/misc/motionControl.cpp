@@ -125,7 +125,7 @@ void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
         // drive motors are MotorUnits::degrees, so medianPos is already in
         // degrees - do NOT multiply by 360 again (that was correct only
         // when N's motors were in rotations). target is also in degrees.
-        double processVariable = medianPos;
+        double processVariable = medianPos * 360;
         
         error = target - processVariable;
         pros::lcd::print(0, "L %.0f R %.0f med %.0f err %.0f", leftAvg, rightAvg, processVariable, error);

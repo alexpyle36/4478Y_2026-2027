@@ -75,10 +75,17 @@ void pidErrorDisp_fn() {
  */
 void initialize_fn() {
     lcd::initialize();
+    left_mg.set_gearing_all(pros::MotorGearset::blue);
+    right_mg.set_gearing_all(pros::MotorGearset::blue);
+    leftF.set_gearing(pros::MotorGearset::blue);
+    leftB.set_gearing(pros::MotorGearset::blue);
+    rightF.set_gearing(pros::MotorGearset::blue);
+    rightB.set_gearing(pros::MotorGearset::blue);
     chassis.calibrate();
+    while (imu.is_calibrating()) delay(20);
     Task mainDisp(mainDisp_fn);
     claw.setState(Pneumatic::CLOSED);
     cascade.setZeroPos(0);
     left_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-    right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);   
 }
