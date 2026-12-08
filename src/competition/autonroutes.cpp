@@ -8,6 +8,7 @@
 #include "main.h" // IWYU pragma: keep
 #include "4478Y/competition/autonRoutes.hpp"
 #include "4478Y/devices/devices.hpp"
+#include "4478Y/misc/motionControl.hpp" // drivePID / drivePIDAsync used by left/right3_4
 
 using namespace pros;
 
