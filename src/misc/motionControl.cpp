@@ -75,21 +75,22 @@ double slew(double val, double fwdVal)
     return prevVal;
 }
 
-void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
+// internal sync drive: target is in motor degrees, straight from the
+// encoders (drive motors are MotorUnits::degrees). drivePID() converts
+// inches -> degrees and calls this; drivePIDDegrees() passes degrees in.
+static void drivePIDDegreesImpl(double target, double maxSpeedPercent, double timeout, bool claw)
 {
-    
-    double kP = 0.15; 
-    double kI = 0.000000; 
-    double kD = 0.02; 
+
+    double kP = 0.15;
+    double kI = 0.000000;
+    double kD = 0.02;
 
     const double diameter = 2.75;
     const double pi = 3.14159;
     const double outputGear = 48;
     const double inputGear = 36;
 
-    double num = fwdVal;
     double denom = (diameter * pi) * (inputGear / outputGear);
-    double target = (num / denom) * 360;
     
     left_mg.tare_position_all();
     right_mg.tare_position_all();
@@ -125,7 +126,7 @@ void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
         // drive motors are MotorUnits::degrees, so medianPos is already in
         // degrees - do NOT multiply by 360 again (that was correct only
         // when N's motors were in rotations). target is also in degrees.
-        double processVariable = medianPos * 360;
+        double processVariable = medianPos;
         
         error = target - processVariable;
         pros::lcd::print(0, "L %.0f R %.0f med %.0f err %.0f", leftAvg, rightAvg, processVariable, error);
@@ -158,7 +159,7 @@ void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
         
         // Apply slew only at start for smooth acceleration
         if ((pros::millis() - startTime) < 300) {
-            motorPower = slew(motorPower, fwdVal);
+            motorPower = slew(motorPower, target);
         }
         
         // Clamp output
@@ -205,6 +206,20 @@ void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
     {
         ::claw.setState(Pneumatic::CLOSED);
     }
+}
+
+void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
+{
+    // inches -> motor degrees: 24 in = 1333 deg on 2.75" wheels, 36:48 gearing
+    const double diameter = 2.75;
+    const double pi = 3.14159;
+    double denom = (diameter * pi) * (36.0 / 48.0);
+    drivePIDDegreesImpl((fwdVal / denom) * 360.0, maxSpeedPercent, timeout, claw);
+}
+
+void drivePIDDegrees(double degrees, double maxSpeedPercent, double timeout, bool claw)
+{
+    drivePIDDegreesImpl(degrees, maxSpeedPercent, timeout, claw);
 }
 
 static std::atomic<bool> drivePidStopRequested(false);
