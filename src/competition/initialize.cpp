@@ -84,7 +84,7 @@ void initialize_fn() {
     chassis.calibrate();
     while (imu.is_calibrating()) delay(20);
     Task mainDisp(mainDisp_fn);
-    claw.setState(Pneumatic::CLOSED);
+    claw.setState(Pneumatic::OPEN);
     cascade.setZeroPos(0);
     left_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);   

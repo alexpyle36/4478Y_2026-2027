@@ -9,8 +9,8 @@ class Pneumatic{
 
         /** Logical claw states map directly to the pneumatic output value. */
         enum clawState {
-            CLOSED = false,
-            OPEN = true
+            CLOSED = true,
+            OPEN = false
         };
 
         /** Set the pneumatic output unless the requested state is already active. */

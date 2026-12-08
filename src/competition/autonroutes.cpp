@@ -235,26 +235,26 @@ void left3_4_match_auto() {
 void right3_4_match_auto() {
     // --- preload: score pin 1 on the alliance goal ---
     claw.setState(Pneumatic::CLOSED);
-    chassis.setPose(9.5, 6, 0);
-    drivePIDAsync(22, 100, 1000);
+    chassis.setPose(9.5, 6, 300);
+    drivePIDAsync(26, 100, 1100);
     cascade.score(1, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     delay(500);
     drivePIDAsync(10, 50, 500);
-    cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE, .async = false});
     claw.setState(Pneumatic::OPEN);
     delay(200);
     // --- back up from the goal, go to the loader ---
-    chassis.turnToHeading(70, 1000);
+    chassis.turnToHeading(270, 1000);
     drivePID(-22, 100, 1050);
     cascade.score(0, 500);
-    chassis.setPose(27, 25, chassis.getPose().theta);
-    chassis.moveToPose(-30, 25, 180, 1000, {.minSpeed = 100}, false);
+    chassis.setPose(-33, 25, chassis.getPose().theta);
+    chassis.moveToPose(-30, 25, 180, 1000, {.minSpeed = 100});
     claw.setState(Pneumatic::CLOSED);
     delay(200);
     // --- pin 2: lift, back out, score ---
     cascade.score(1.75, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     drivePID(-17, 100, 700);
-    chassis.moveToPose(5, 18, 90, 1100, {.minSpeed = 80}, false);
+    chassis.moveToPose(-30, 25, 270, 1100, {.minSpeed = 80}, false);
     drivePIDAsync(10, 50, 500);
     cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     claw.setState(Pneumatic::OPEN);
@@ -264,7 +264,7 @@ void right3_4_match_auto() {
     cascade.score(0, 500);
     chassis.turnToHeading(180, 1000);
     chassis.setPose(0, 25, chassis.getPose().theta);
-    chassis.moveToPose(0, 0, 180, 850, {.minSpeed = 100}, false);
+    /*chassis.moveToPose(0, 0, 180, 850, {.minSpeed = 100}, false);
     claw.setState(Pneumatic::CLOSED);
     chassis.setPose(0, 9, chassis.getPose().theta);
     delay(100);
@@ -277,7 +277,7 @@ void right3_4_match_auto() {
     chassis.moveToPose(30, 20, 90, 1400, {.minSpeed = 80}, false);
     claw.setState(Pneumatic::OPEN);
     delay(100);
-    chassis.moveToPose(0, 24, 90, 800, {.forwards = false}, false);
+    chassis.moveToPose(0, 24, 90, 800, {.forwards = false}, false);*/
 }
 
 /** Alliance-goal reference coordinates used by the four-pin route, in inches. */
