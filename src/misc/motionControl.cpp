@@ -75,15 +75,18 @@ double slew(double val, double fwdVal)
     return prevVal;
 }
 
-// internal sync drive: target is in motor degrees, straight from the
-// encoders (drive motors are MotorUnits::degrees). drivePID() converts
-// inches -> degrees and calls this; drivePIDDegrees() passes degrees in.
-static void drivePIDDegreesImpl(double target, double maxSpeedPercent, double timeout, bool claw)
+// internal sync drive: target is in motor ROTATIONS, straight from the
+// encoders (drive motors are MotorUnits::rotations - N's code works this
+// way too, its medianPos * 360 only made sense because its get_position()
+// returned rotations). drivePID() converts inches -> rotations and calls
+// this; drivePIDRotations() passes rotations in. gains are the old
+// degree-based gains x360, because the error is now ~3.7 instead of ~1333.
+static void drivePIDRotationsImpl(double target, double maxSpeedPercent, double timeout, bool claw)
 {
 
-    double kP = 0.15;
+    double kP = 54.0; // 0.15 * 360
     double kI = 0.000000;
-    double kD = 0.02;
+    double kD = 7.2; // 0.02 * 360
 
     const double diameter = 2.75;
     const double pi = 3.14159;
@@ -101,7 +104,7 @@ static void drivePIDDegreesImpl(double target, double maxSpeedPercent, double ti
     double integral = 0;
     
     const double pollingRate = 20;
-    const double errorThreshold = 5.0;
+    const double errorThreshold = 5.0 / 360.0; // 5 motor degrees, in rotations
     int inGoal = 0;
     const int goalsNeeded = 2;
     if (maxSpeedPercent < 0)
@@ -123,21 +126,21 @@ static void drivePIDDegreesImpl(double target, double maxSpeedPercent, double ti
         // use magnitudes, signed by the intended direction instead.
         double medianPos = (std::fabs(leftAvg) + std::fabs(rightAvg)) / 2;
         if (target < 0) medianPos = -medianPos;
-        // drive motors are MotorUnits::degrees, so medianPos is already in
-        // degrees - do NOT multiply by 360 again (that was correct only
-        // when N's motors were in rotations). target is also in degrees.
+        // drive motors are MotorUnits::rotations, so medianPos is already in
+        // rotations - do NOT multiply by 360. target is also in rotations.
+        // 24 in = 3.70 rotations (2.75" wheel, 36:48 gearing).
         double processVariable = medianPos;
         
         error = target - processVariable;
-        pros::lcd::print(0, "L %.0f R %.0f med %.0f err %.0f", leftAvg, rightAvg, processVariable, error);
+        pros::lcd::print(0, "L %.2f R %.2f med %.2f err %.2f", leftAvg, rightAvg, processVariable, error);
         
         // Track if robot has moved - for small movements, lower threshold and longer time
         // This prevents immediate exit at start while allowing small movements to work
-        if (fabs(processVariable) > 5 || fabs(error) < errorThreshold || (pros::millis() - startTime) > 150) {
+        if (fabs(processVariable) > 0.014 || fabs(error) < errorThreshold || (pros::millis() - startTime) > 150) {
             hasMoved = true;
         }
 
-        double errorInches = fabs(error) * (denom / 360.0);
+        double errorInches = fabs(error) * denom; // error in rotations, denom in inches/rev
         double currentKP = kP;
         double currentKD = kD;
         
@@ -210,16 +213,16 @@ static void drivePIDDegreesImpl(double target, double maxSpeedPercent, double ti
 
 void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
 {
-    // inches -> motor degrees: 24 in = 1333 deg on 2.75" wheels, 36:48 gearing
+    // inches -> motor rotations: 24 in = 3.70 rotations on 2.75" wheels, 36:48 gearing
     const double diameter = 2.75;
     const double pi = 3.14159;
-    double denom = (diameter * pi) * (36.0 / 48.0);
-    drivePIDDegreesImpl((fwdVal / denom) * 360.0, maxSpeedPercent, timeout, claw);
+    double denom = (diameter * pi) * (36.0 / 48.0); // inches per motor revolution
+    drivePIDRotationsImpl(fwdVal / denom, maxSpeedPercent, timeout, claw);
 }
 
-void drivePIDDegrees(double degrees, double maxSpeedPercent, double timeout, bool claw)
+void drivePIDRotations(double rotations, double maxSpeedPercent, double timeout, bool claw)
 {
-    drivePIDDegreesImpl(degrees, maxSpeedPercent, timeout, claw);
+    drivePIDRotationsImpl(rotations, maxSpeedPercent, timeout, claw);
 }
 
 static std::atomic<bool> drivePidStopRequested(false);
@@ -241,9 +244,9 @@ static void drivePidTaskFn(void* rawArgs) {
     drivePidRunning = true;
     drivePidStopRequested = false;
 
-    double kP = 0.20; 
-    double kI = 0.000000; 
-    double kD = 0.12; 
+    double kP = 72.0; // 0.20 * 360
+    double kI = 0.000000;
+    double kD = 43.2; // 0.12 * 360
 
     const double diameter = 2.75;
     const double pi = 3.14159;
@@ -252,7 +255,7 @@ static void drivePidTaskFn(void* rawArgs) {
 
     double num = fwdVal;
     double denom = (diameter * pi) * (inputGear / outputGear);
-    double target = (num / denom) * 360;
+    double target = num / denom; // rotations, not degrees
 
     left_mg.tare_position_all();
     right_mg.tare_position_all();
@@ -263,7 +266,7 @@ static void drivePidTaskFn(void* rawArgs) {
     double integral = 0;
 
     const double pollingRate = 20;
-    const double errorThreshold = 5.0;
+    const double errorThreshold = 5.0 / 360.0; // 5 motor degrees, in rotations
     int inGoal = 0;
     const int goalsNeeded = 3;
     if (maxSpeedPercent < 0)
@@ -286,11 +289,11 @@ static void drivePidTaskFn(void* rawArgs) {
         
         error = target - processVariable;
         
-        if (fabs(processVariable) > 5 || (pros::millis() - startTime) > 200) {
+        if (fabs(processVariable) > 0.014 || (pros::millis() - startTime) > 200) {
             hasMoved = true;
         }
 
-        double errorInches = fabs(error) * (denom / 360.0);
+        double errorInches = fabs(error) * denom; // error in rotations, denom in inches/rev
         double currentKP = kP;
         double currentKD = kD;
         

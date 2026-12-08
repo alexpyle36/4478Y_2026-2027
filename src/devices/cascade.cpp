@@ -17,9 +17,19 @@ Cascade::Cascade(AbstractMotor& motorgroup) : motors(motorgroup) {}
 
 const double Cascade::startingHeight = 3.0;
 
+// Spool the lift string wraps around: the 36-tooth gear drives it, but the
+// string itself wraps around the FOUR SCREWS set into the gear's holes
+// (see photo), NOT around the gear teeth. so the effective spool diameter
+// is the diameter of the circle through those screws, plus one screw
+// diameter for the string sitting on their outside - MEASURE IT with a
+// ruler across opposite screws before trusting any height number.
+// 1.2" below is the OLD guess, kept until that measurement is in.
+// N does not help here: N's casGoTo() is raw degrees (top 3450 deg) tuned
+// on N's own spool, so do NOT copy N's 600/1300/1900 numbers to this bot.
+const double spoolDiameterIn = 1.2; // TODO: measure screw-circle diameter
 /** Effective lift travel per motor revolution, in inches. */
 const double Cascade::perimeter =
-	1.2 * M_PI;
+	spoolDiameterIn * M_PI;
 
 /** Convert linear lift travel in inches to motor-shaft degrees. */
 const int Cascade::inchesToDegrees(const double inches) {
