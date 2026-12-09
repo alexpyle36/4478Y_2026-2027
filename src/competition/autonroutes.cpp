@@ -252,10 +252,8 @@ void right3_4_match_auto() {
     claw.setState(Pneumatic::OPEN);
     // --- back up from the goal, go to the loader ---
     // turn MUST be synchronous (see left route note): async turn + sync
-    drivePID(-4, 100, 200);
-    while (std::abs(lemlib::angleError(270, chassis.getPose().theta))) {
-        chassis.turnToHeading(270, 1000, {.minSpeed = 30}, false);
-    }
+    drivePID(-6, 100, 500);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 30}, false);
     drivePID(-30, 100, 1150);
     cascade.score(0, 500, {.inHalfPins = false});
     chassis.setPose(0, 25, 270);
