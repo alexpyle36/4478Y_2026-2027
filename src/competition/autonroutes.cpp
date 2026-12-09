@@ -229,7 +229,7 @@ void left3_4_match_auto() {
 /**
  * @brief Right-side mirror of left3_4_match_auto().
  *
- * Same N left3_4 structure (moveToPose minSpeed 80/100, drivePID back-ups,
+ * Same left3_4 structure (moveToPose minSpeed 80/100, drivePID back-ups,
  * drivePIDAsync final push, lift right after claw closes), mirrored across
  * the field centreline: x -> -x, heading -> 360 - heading.
  * Start: right matchloader, facing the goal (+y, heading 0), preload in claw.
@@ -248,7 +248,6 @@ void right3_4_match_auto() {
     claw.setState(Pneumatic::OPEN);
     // --- back up from the goal, go to the loader ---
     // turn MUST be synchronous (see left route note): async turn + sync
-    // drivePID fight each other.
     chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
     drivePID(-22, 100, 1050);
     cascade.score(0, 500);
@@ -266,40 +265,23 @@ void right3_4_match_auto() {
     claw.setState(Pneumatic::OPEN);
     delay(500); // let the async push finish before the sync drive starts
     // --- back up, loader again ---
-    drivePID(-28, 100, 800);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
+    drivePID(-22, 100, 1050);
     cascade.score(0, 500);
-    chassis.turnToHeading(180, 1000, {}, false);
-    chassis.setPose(0, 25, chassis.getPose().theta);
-    /*chassis.moveToPose(0, 0, 180, 850, {.minSpeed = 100}, false);
+    chassis.setPose(-3, 25, chassis.getPose().theta);
+    chassis.moveToPose(0, 4, 180, 1000, {.minSpeed = 100});
+    chassis.waitUntilDone();
     claw.setState(Pneumatic::CLOSED);
-    chassis.setPose(0, 9, chassis.getPose().theta);
-    delay(100);
-    // --- pin 3: lift, back out, score ---
-    cascade.score(2, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-    chassis.moveToPose(0, 20, 90, 1000, {.minSpeed = 80}, false);
-    drivePIDAsync(10, 50, 500);
-    cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-    chassis.turnToHeading(90, 1000);
-    chassis.moveToPose(30, 20, 90, 1400, {.minSpeed = 80}, false);
+    delay(200);
+    // --- pin 2: lift, back out, score ---
+    cascade.score(1.5, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    drivePID(-17, 100, 700);
+    chassis.moveToPose(0, 25, 270, 1100, {.minSpeed = 80}, false);
+    cascade.score(1, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    drivePID(10, 50, 500);
     claw.setState(Pneumatic::OPEN);
-    delay(100);
-    chassis.moveToPose(0, 24, 90, 800, {.forwards = false}, false);*/
+    delay(500); // let the async push finish before the sync drive starts
 }
-
-/** Alliance-goal reference coordinates used by the four-pin route, in inches. */
-const double allaianceGoalCenterX = 47;
-const double allaianceGoalCenterY = 23.5;
-
-/**
- * @brief Score one alliance goal and collect the adjacent matchload.
- * @param scoreHeight Requested lift height for the scoring action.
- * @param inHalfPins Whether lift heights are expressed in half-pin units.
- * @param quadrant Field quadrant used to mirror route coordinates.
- * @param initialX Base starting x-coordinate before quadrant mirroring.
- * @param initialY Base starting y-coordinate before quadrant mirroring.
- * @param initialHeading Straight LemLib heading to restore after the matchload.
- * @param turnToGoal Whether to explicitly turn toward the goal before driving.
- */
 
 /**
  * @brief Run four alliance-goal scoring cycles from the selected quadrant.
