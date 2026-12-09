@@ -1,0 +1,14 @@
+{
+  "configurations": [
+    {
+      "name": "PROS V5",
+      "includePath": [
+        "${workspaceFolder}/include",
+        "${workspaceFolder}/include/**"
+      ],
+      "cStandard": "c17",
+      "cppStandard": "c++20"
+    }
+  ],
+  "version": 4
+}
