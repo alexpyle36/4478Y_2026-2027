@@ -11,6 +11,7 @@
 #include "4478Y/competition/autonRoutes.hpp"
 #include "4478Y/devices/devices.hpp"
 #include "4478Y/misc/motionControl.hpp" // drivePID / drivePIDAsync used by left/right3_4
+#include "pros/rtos.h"
 
 using namespace pros;
 
@@ -257,6 +258,7 @@ void right3_4_match_auto() {
     drivePID(-35, 100, 1150);
     cascade.score(0, 500, {.inHalfPins = false});
     chassis.setPose(0, 25, 270);
+    delay(50);
     chassis.moveToPose(0, 4, 180, 1500, {.minSpeed = 100}, false);
     claw.setState(Pneumatic::CLOSED);
     delay(200);
