@@ -80,9 +80,9 @@ class Cascade {
     private:
         pros::MotorGroup motors;
 
-        static const int inchesToDegrees(double inches);
+        static const double inchesToRotations(double inches);
 
-        static const double degreesToInches(double deg);
+        static const double rotationsToInches(double rot);
 
         static const double perimeter;
 

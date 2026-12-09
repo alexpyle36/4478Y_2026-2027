@@ -234,8 +234,8 @@ void left3_4_match_auto() {
  * the field centreline: x -> -x, heading -> 360 - heading.
  * Start: right matchloader, facing the goal (+y, heading 0), preload in claw.
  * Cascade heights come from cascade.score() with spoolDiameterIn = 1.0
- * (photo estimate): ~1117 deg per half-pin, so pin 1 ~= 2235 deg,
- * pin 2 ~= 3350 deg, pin 3 ~= 4470 deg. See cascade.cpp to calibrate.
+ * (photo estimate): ~3.1 rev per half-pin, so pin 1 ~= 6.2 rev,
+ * pin 2 ~= 9.3 rev, pin 3 ~= 12.4 rev. See cascade.cpp to calibrate.
  */
 void right3_4_match_auto() {
     // --- preload: score pin 1 on the alliance goal ---
@@ -273,11 +273,11 @@ void right3_4_match_auto() {
     chassis.waitUntilDone();
     claw.setState(Pneumatic::CLOSED);
     delay(200);
-    // --- pin 2: lift, back out, score ---
+    // --- pin 3: lift, back out, score ---
     cascade.score(1.5, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     drivePID(-17, 100, 700);
     chassis.moveToPose(0, 25, 270, 1100, {.minSpeed = 80}, false);
-    cascade.score(1, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    cascade.score(2, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     drivePID(10, 50, 500);
     claw.setState(Pneumatic::OPEN);
     delay(500); // let the async push finish before the sync drive starts

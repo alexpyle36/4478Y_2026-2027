@@ -29,23 +29,23 @@ const double Cascade::startingHeight = 3.0;
 // Photo estimate (Dec 8): string wraps 4x #8 screws in the 36T gear holes,
 // adjacent screws ~0.65" apart -> square perimeter ~2.6" + pi*0.164" corners
 // = ~3.1" per motor rev -> spool diameter ~3.1/pi = 1.0".
-// That makes 1 half-pin (3.25" lift, /3 cascade) ~= 1117 motor deg,
-// 1 pin ~= 2235 deg, 7 pins ~= 9120 deg.
-// CALIBRATE: run cascade to 3600 deg from bottom, measure actual lift.
+// That makes 1 half-pin (3.25" lift, /3 cascade) ~= 3.1 motor rev,
+// 1 pin ~= 6.2 rev, 7 pins ~= 25.3 rev.
+// CALIBRATE: run cascade to 10 rev from bottom, measure actual lift.
 // If it lifts H inches, real spool = 1.0 * H / 10.3 - plug it in here.
 const double spoolDiameterIn = 1.0;
 /** Effective lift travel per motor revolution, in inches. */
 const double Cascade::perimeter =
 	spoolDiameterIn * M_PI;
 
-/** Convert linear lift travel in inches to motor-shaft degrees. */
-const int Cascade::inchesToDegrees(const double inches) {
-	return std::round((inches * 360 * 3.0) / perimeter);
+/** Convert linear lift travel in inches to motor-shaft rotations. */
+const double Cascade::inchesToRotations(const double inches) {
+	return (inches * 3.0) / perimeter;
 }
 
-/** Convert motor-shaft degrees to linear lift travel in inches. */
-const double Cascade::degreesToInches(const double deg) {
-	return (deg * perimeter) / (360 * 3.0);
+/** Convert motor-shaft rotations to linear lift travel in inches. */
+const double Cascade::rotationsToInches(const double rot) {
+	return (rot * perimeter) / 3.0;
 }
 
 
@@ -126,7 +126,7 @@ void Cascade::score(double height, const int timeout, const scoreParams params) 
 
 /** Set all lift motor encoders so the measured mechanism height is `inches`. */
 void Cascade::setZeroPos(const double inches) {
-	motors.set_zero_position_all(inchesToDegrees(inches));
+	motors.set_zero_position_all(inchesToRotations(inches));
 }
 
 /** Apply continuous manual lift motion using the requested direction and limit. */
@@ -154,14 +154,14 @@ double Cascade::getHeightAll() {
 		totalPos += motors.get_position(i);
 	}
 	const double averagePos = (totalPos / motors.size());
-	const double height = degreesToInches(averagePos) + startingHeight;
+	const double height = rotationsToInches(averagePos) + startingHeight;
 	return height;
 }
 
 /** @return Encoder-derived cascade motor height in inches. */
 double Cascade::getHeight(int motorIndex) {
 	const double pos = motors.get_position(motorIndex);
-	const double height = degreesToInches(pos) + startingHeight;
+	const double height = rotationsToInches(pos) + startingHeight;
 	return height;
 }
 

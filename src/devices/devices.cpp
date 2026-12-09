@@ -45,7 +45,7 @@ Distance left_sensor(17);
 DistanceSensors distanceSensors(front_sensor, right_sensor, back_sensor, left_sensor);
 /** Horizontal odometry sensor, cascade motor group, and lift controller. */
 Rotation horizontal_sensor(5);
-MotorGroup cascadeMotorGroup({1, -2, 9, -10}, MotorGearset::green, MotorUnits::degrees);
+MotorGroup cascadeMotorGroup({1, -2, 9, -10}, MotorGearset::green, MotorUnits::rotations);
 Cascade cascade(cascadeMotorGroup);
 /** LemLib tracking-wheel and odometry configuration. */
 lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_sensor, lemlib::Omniwheel::NEW_2, 0.5);
