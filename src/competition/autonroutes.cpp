@@ -262,8 +262,8 @@ void right3_4_match_auto() {
     chassis.moveToPose(0, 6, 180, 1500, {.minSpeed = 100}, false);
     chassis.waitUntilDone();
     chassis.setPose(chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    delay(50);
     claw.setState(Pneumatic::CLOSED);
-    delay(200);
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
     drivePID(-24, 100, 1000);
