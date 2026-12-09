@@ -259,9 +259,9 @@ void right3_4_match_auto() {
     cascade.score(0, 500, {.inHalfPins = false});
     chassis.setPose(0, 25, 270);
     delay(50);
-    chassis.moveToPose(0, 4, 180, 1500, {.minSpeed = 100}, false);
+    chassis.moveToPose(0, 6, 180, 1500, {.minSpeed = 100}, false);
     chassis.waitUntilDone();
-    chassis.setPose(chassis.getPose().x, chassis.getPose().y, 180);
+    chassis.setPose(chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     claw.setState(Pneumatic::CLOSED);
     delay(200);
     // --- pin 2: lift, back out, score ---
