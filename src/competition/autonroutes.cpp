@@ -259,11 +259,12 @@ void right3_4_match_auto() {
     claw.setState(Pneumatic::CLOSED);
     delay(200);
     // --- pin 2: lift, back out, score ---
-    cascade.score(1.75, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    cascade.score(1.5, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    chassis.waitUntilDone();
     drivePID(-17, 100, 700);
     chassis.moveToPose(-30, 25, 270, 1100, {.minSpeed = 80}, false);
+    cascade.score(1, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     drivePIDAsync(10, 50, 500);
-    cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
     claw.setState(Pneumatic::OPEN);
     delay(500); // let the async push finish before the sync drive starts
     // --- back up, loader again ---

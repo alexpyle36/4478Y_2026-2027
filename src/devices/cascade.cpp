@@ -116,6 +116,7 @@ void Cascade::score(double height, const int timeout, const scoreParams params) 
 	pidTarget = height;
 	pidMaxSpeed = speedLimit;
 	pidTimeout = timeout;
+	waitUntilDone();
 	if (params.async) {
 		Task pid_task([this]() { pid(); });
 	} else {
