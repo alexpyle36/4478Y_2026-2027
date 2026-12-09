@@ -260,15 +260,15 @@ void right3_4_match_auto() {
     chassis.setPose(0, 25, 270);
     delay(50);
     chassis.moveToPose(0, 4, 180, 1500, {.minSpeed = 100}, false);
+    chassis.waitUntilDone();
+    chassis.setPose(chassis.getPose().x, chassis.getPose().y, 180);
     claw.setState(Pneumatic::CLOSED);
     delay(200);
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(-20, 100, 1000);
-    chassis.setPose(chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta - 90); // setting theta to 270 right before here, all parts with imu after this are messed up
+    drivePID(-24, 100, 1000);
     delay(50);
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
-    chassis.waitUntilDone();
     drivePID(24, 100, 1000);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
     delay(200); // let the lift drop to 0.75 rot before opening (score is fire-and-forget)
