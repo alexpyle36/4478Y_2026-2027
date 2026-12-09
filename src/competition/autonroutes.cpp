@@ -265,7 +265,7 @@ void right3_4_match_auto() {
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
     drivePID(-20, 100, 1000);
-    chassis.setPose(chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta - 90);
+    chassis.setPose(chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta - 90); // setting theta to 270 right before here, all parts with imu after this are messed up
     delay(50);
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     chassis.waitUntilDone();
