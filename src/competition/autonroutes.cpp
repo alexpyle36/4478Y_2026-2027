@@ -267,7 +267,7 @@ void right3_4_match_auto() {
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
     drivePID(-24, 100, 1000);
-    delay(50);
+    delay(100);
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     drivePID(24, 100, 1000);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
