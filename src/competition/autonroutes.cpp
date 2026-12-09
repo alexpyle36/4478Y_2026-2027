@@ -252,8 +252,9 @@ void right3_4_match_auto() {
     chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
     drivePID(-22, 100, 1050);
     cascade.score(0, 500);
-    chassis.setPose(-33, 25, chassis.getPose().theta);
-    chassis.moveToPose(-30, 25, 180, 1000, {.minSpeed = 100});
+    chassis.setPose(-3, 25, chassis.getPose().theta);
+    chassis.moveToPose(0, 4, 180, 1000, {.minSpeed = 100});
+    chassis.waitUntilDone();
     claw.setState(Pneumatic::CLOSED);
     delay(200);
     // --- pin 2: lift, back out, score ---
