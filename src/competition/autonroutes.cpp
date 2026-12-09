@@ -253,7 +253,7 @@ void right3_4_match_auto() {
     // --- back up from the goal, go to the loader ---
     // turn MUST be synchronous (see left route note): async turn + sync
     drivePID(-6, 100, 500);
-    chassis.turnToHeading(260, 1000, {.minSpeed = 60}, false);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     drivePID(-35, 100, 1150);
     cascade.score(0, 500, {.inHalfPins = false});
     chassis.setPose(0, 25, 270);
