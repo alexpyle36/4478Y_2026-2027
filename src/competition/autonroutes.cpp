@@ -233,9 +233,11 @@ void left3_4_match_auto() {
  * drivePIDAsync final push, lift right after claw closes), mirrored across
  * the field centreline: x -> -x, heading -> 360 - heading.
  * Start: right matchloader, facing the goal (+y, heading 0), preload in claw.
- * Cascade heights come from cascade.score() with spoolDiameterIn = 1.0
- * (photo estimate): ~3.1 rev per half-pin, so pin 1 ~= 6.2 rev,
- * pin 2 ~= 9.3 rev, pin 3 ~= 12.4 rev. See cascade.cpp to calibrate.
+ * Cascade heights come from cascade.score() (Alex's measured rotations):
+ * 0.35 rot for the first half-pin, +0.4 rot per half-pin after that, so
+ * pin 1 ~= 0.75 rot, pin 2 ~= 1.15 rot, pin 3 ~= 1.55 rot. See cascade.cpp.
+ * Pins 2-3 score at the same spot as pin 1: back out 23 in to (0,27),
+ * turn west, drive 21 in to (-21,27).
  */
 void right3_4_match_auto() {
     // --- preload: score pin 1 on the alliance goal ---
@@ -258,12 +260,13 @@ void right3_4_match_auto() {
     delay(200);
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(-17, 100, 700);
+    drivePID(-23, 100, 700);
     chassis.turnToHeading(270, 1000, {.minSpeed = 20});
-    drivePID(26, 100, 1000);
+    drivePID(21, 100, 1000);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
+    delay(200); // let the lift drop to 0.75 rot before opening (score is fire-and-forget)
     claw.setState(Pneumatic::OPEN);
-    delay(500); // let the async push finish before the sync drive starts
+    delay(500); // let the pin settle before backing up
     // --- back up, loader again ---
     chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
     drivePID(-22, 100, 1050);
@@ -275,12 +278,13 @@ void right3_4_match_auto() {
     delay(200);
     // --- pin 3: lift, back out, score ---
     cascade.score(3, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(-17, 100, 700);
-    chassis.moveToPose(0, 25, 270, 1100, {.minSpeed = 80}, false);
+    drivePID(-23, 100, 700);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 20});
+    drivePID(21, 100, 1000);
     cascade.score(2, 500, {.goalType = Goal::ALLIANCE});
-    drivePID(10, 50, 500);
+    delay(200); // let the lift drop to 1.15 rot before opening (score is fire-and-forget)
     claw.setState(Pneumatic::OPEN);
-    delay(500); // let the async push finish before the sync drive starts
+    delay(500); // let the pin settle
 }
 
 /**
