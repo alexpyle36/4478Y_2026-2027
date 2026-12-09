@@ -50,7 +50,7 @@ void mainDisp_fn() {
                     break;
             }
         }
-        else if (expectedHeading == 0 && expectedDistance == 0) master.print(2, 0, "X: %.2f, Y: %.2f, θ: %.2f", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+        else if (expectedHeading == 0 && expectedDistance == 0) master.print(2, 0, "θ: %.3f", chassis.getPose().theta);
         delay(100);
     }
 }
@@ -82,7 +82,10 @@ void initialize_fn() {
     rightF.set_gearing(pros::MotorGearset::blue);
     rightB.set_gearing(pros::MotorGearset::blue);
     chassis.calibrate();
-    while (imu.is_calibrating()) delay(20);
+    while (imu.is_calibrating()) {
+        delay(20);
+        master.rumble(".-.-");
+    }
     Task mainDisp(mainDisp_fn);
     claw.setState(Pneumatic::OPEN);
     cascade.setZeroPos(0);

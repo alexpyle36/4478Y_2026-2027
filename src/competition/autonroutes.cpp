@@ -5,6 +5,7 @@
  * Field positions are expressed in inches and use LemLib's field coordinate
  * convention. Quadrant-specific routes mirror these base coordinates.
  */
+#include "lemlib/chassis/chassis.hpp"
 #include "main.h" // IWYU pragma: keep
 #include "4478Y/competition/autonRoutes.hpp"
 #include "4478Y/devices/devices.hpp"
@@ -246,22 +247,23 @@ void right3_4_match_auto() {
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
     drivePID(26, 100, 1100);
     cascade.score(0, 500, {.goalType = Goal::ALLIANCE});
-    drivePID(10, 50, 500);
+    drivePID(10, 50, 200);
     claw.setState(Pneumatic::OPEN);
     // --- back up from the goal, go to the loader ---
     // turn MUST be synchronous (see left route note): async turn + sync
-    chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
-    drivePID(-33, 100, 1150);
-    cascade.score(0, 500, {.inHalfPins = false});
-    chassis.setPose(6, 25, 270);
-    chassis.moveToPose(0, 4, 180, 1500, {.minSpeed = 100});
+    drivePID(-4, 100, 200);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 30});
     chassis.waitUntilDone();
+    drivePID(-30, 100, 1150);
+    cascade.score(0, 500, {.inHalfPins = false});
+    chassis.setPose(0, 25, 270);
+    chassis.moveToPose(0, 4, 180, 1500, {.minSpeed = 100}, false);
     claw.setState(Pneumatic::CLOSED);
     delay(200);
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
     drivePID(-23, 100, 700);
-    chassis.turnToHeading(270, 1000, {.minSpeed = 20});
+    chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
     drivePID(21, 100, 1000);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
     delay(200); // let the lift drop to 0.75 rot before opening (score is fire-and-forget)
@@ -272,8 +274,7 @@ void right3_4_match_auto() {
     drivePID(-22, 100, 1050);
     cascade.score(0, 500, {.inHalfPins = false});
     chassis.setPose(3, 25, chassis.getPose().theta);
-    chassis.moveToPose(0, 4, 180, 1000, {.minSpeed = 100});
-    chassis.waitUntilDone();
+    chassis.moveToPose(0, 4, 180, 1000, {.minSpeed = 100}, false);
     claw.setState(Pneumatic::CLOSED);
     delay(200);
     // --- pin 3: lift, back out, score ---
