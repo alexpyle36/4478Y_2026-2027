@@ -261,7 +261,7 @@ void right3_4_match_auto() {
     delay(50);
     chassis.moveToPose(0, 6, 180, 1500, {.minSpeed = 100}, false);
     chassis.waitUntilDone();
-    chassis.setPose(chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    chassis.resetLocalPosition();
     delay(50);
     claw.setState(Pneumatic::CLOSED);
     // --- pin 2: lift, back out, score ---
