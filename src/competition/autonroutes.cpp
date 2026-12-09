@@ -6,6 +6,7 @@
  * convention. Quadrant-specific routes mirror these base coordinates.
  */
 #include "lemlib/chassis/chassis.hpp"
+#include "lemlib/util.hpp"
 #include "main.h" // IWYU pragma: keep
 #include "4478Y/competition/autonRoutes.hpp"
 #include "4478Y/devices/devices.hpp"
@@ -252,8 +253,9 @@ void right3_4_match_auto() {
     // --- back up from the goal, go to the loader ---
     // turn MUST be synchronous (see left route note): async turn + sync
     drivePID(-4, 100, 200);
-    chassis.turnToHeading(270, 1000, {.minSpeed = 30});
-    chassis.waitUntilDone();
+    while (std::abs(lemlib::angleError(270, chassis.getPose().theta))) {
+        chassis.turnToHeading(270, 1000, {.minSpeed = 30}, false);
+    }
     drivePID(-30, 100, 1150);
     cascade.score(0, 500, {.inHalfPins = false});
     chassis.setPose(0, 25, 270);
