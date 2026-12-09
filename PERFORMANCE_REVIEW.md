@@ -1,9 +1,19 @@
 # Performance and Enhancement Review
 
-**Reviewed snapshot:** `40aeb3c1726ff3ff721853eb54b51467a2987b44`
+**Reviewed snapshot:** `7d87aeb048f2b03036eee4a2978d5ff56576dab9`
 **Scope:** Static review of the PROS/LemLib VEX V5 code under `src/`, `include/4478Y/`, and relevant library headers. No source code or robot behavior was changed.
 
 This review identifies code-level risks and optimization candidates, not measured bottlenecks. No build, robot run, or timing benchmark was performed. Items marked as potential need runtime measurement before treating their impact as confirmed.
+
+## Changes and fixes reflected in this review
+
+The latest application-code change is `3182c14` (“fix post-pin-1 weird turn…”). There are no later source or build-configuration changes on `main`; subsequent commits added documentation. This review includes the `3182c14` fixes and does not list the fixed symptoms as open findings:
+
+- The left 3/4 route now turns synchronously before its custom drive, correcting the reported turn/drive fight (`src/competition/autonroutes.cpp:191-193,209`).
+- The left route now drives forward toward its staging point instead of using a negative drive distance that would travel the wrong direction (`src/competition/autonroutes.cpp:191-193`).
+- Both 3/4 routes use 500 ms delays after async pushes before starting the next motion (`src/competition/autonroutes.cpp:185,205,220,250,268`). These waits address the earlier overlap symptom by allowing time for the push, but remain fixed-time heuristics; see finding 6.
+
+These are source-level fixes only; no on-robot measurements or competition-run verification were available.
 
 ## Findings
 
@@ -23,7 +33,7 @@ This review identifies code-level risks and optimization candidates, not measure
 
 **Evidence:** `src/competition/main.cpp:172-177`; `src/competition/autonroutes.cpp:258-264`; `include/lemlib/chassis/chassis.hpp:654`.
 
-The active `autonomous()` callback calls `right3_4_match_auto()`. In that route, `chassis.moveToPose(...)` at line 258 omits the `async` argument; LemLib declares that argument with a default of `true`. After a 200 ms delay and lift command, the route calls synchronous `drivePID(-17, ...)` at line 263 without first waiting for the LemLib motion to finish. If the LemLib move is still active, both it and the custom PID routine can command the same drivetrain motors.
+The active `autonomous()` callback calls `right3_4_match_auto()`. In that route, `chassis.moveToPose(...)` at line 258 omits the `async` argument; LemLib declares that argument with a default of `true`. After a 200 ms delay and lift command, the route calls synchronous `drivePID(-17, ...)` at line 263 without first waiting for the LemLib motion to finish. If the LemLib move is still active, both it and the custom PID routine can command the same drivetrain motors. The recent synchronous-turn fixes do not address this separate `moveToPose` handoff.
 
 **Impact:** Potential conflicting motor outputs, inaccurate path tracking, and unpredictable route timing. The code permits overlap; whether the 3-inch move completes within the 200 ms delay on the robot is unknown.
 
@@ -67,13 +77,13 @@ Each cascade PID iteration calls `getHeightAll()`, which iterates over `motors.g
 
 **Verification:** Compare the old and new averaged position values over the lift travel range, then measure PID iteration-time distribution and heap activity while the lift is moving. Keep this change only if the measurements improve without changing height readings.
 
-### 6. Low — Fixed waits stand in for asynchronous motion completion
+### 6. Low/medium — Fixed waits stand in for asynchronous motion completion
 
 **Evidence:** `src/competition/autonroutes.cpp:181-185,202-205,218-220,247-250,265-268`; `src/misc/motionControl.cpp:356-376`.
 
-The 3/4 routes use `drivePIDAsync()` and then delay for 500 ms before the next drivetrain action. This approximates a completion wait but does not confirm that the worker has finished. If a move finishes early, the remaining delay consumes autonomous time; if it is still active after the delay, the next action may overlap it. The source comments show that the waits are intentional, but the actual completion times are not recorded.
+The `3182c14` fix increased waits after selected `drivePIDAsync()` pushes to 500 ms before the next drivetrain action. This mitigates the previously reported overlap, but the delay does not confirm that the worker has finished. If a move finishes early, the remaining delay still consumes autonomous time; if it is active beyond 500 ms, the next action may overlap it. The source comments show that the waits are intentional, but actual completion times are not recorded.
 
-**Impact:** Possible wasted route time or an unreliable handoff; neither is established without on-robot timing data.
+**Impact:** The 500 ms route delay is certain; wasted time and an unreliable handoff are possible, but their magnitude and likelihood need on-robot timing data.
 
 **Recommended enhancement:** Expose a reliable completion signal from the drive task and wait on that at sequential route boundaries, retaining overlap only where it is intentional.
 
