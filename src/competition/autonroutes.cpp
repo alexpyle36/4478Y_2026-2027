@@ -262,9 +262,10 @@ void right3_4_match_auto() {
     delay(200);
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(-23, 100, 700);
-    chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
-    drivePID(21, 100, 1000);
+    drivePID(-21, 100, 700);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
+    chassis.waitUntilDone();
+    drivePID(24, 100, 1000);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
     delay(200); // let the lift drop to 0.75 rot before opening (score is fire-and-forget)
     claw.setState(Pneumatic::OPEN);
