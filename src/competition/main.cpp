@@ -8,6 +8,7 @@
 #include "4478Y/devices/pneumatics.hpp"
 #include "4478Y/misc/motionControl.hpp"
 #include "lemlib/util.hpp"
+#include "pros/rtos.h"
 #include <cmath>
 #include <numbers>
 
@@ -171,37 +172,7 @@ void competition_initialize() {
  */
 void autonomous() {
 	autonIsRuning = true;
-	//cascade.score(1, 10000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-	//cascade.score(0, 1000);
-	//autonRoute(autonroute::match_three_pin, autonquadrant::topBlue);
 	right3_4_match_auto(); // right side, no quadrant - called directly
-	/*claw.setState(Pneumatic::CLOSED);
-	chassis.setPose(0, 8, 0);
-	chassis.moveToPoint(0, 24, 1000);
-	cascade.score(1, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-	chassis.turnToHeading(90, 1000, {}, false);
-	chassis.moveToPoint(24, 24, 1500, {}, false);
-	chassis.turnToHeading(90, 1000, {}, false);
-	cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-	claw.setState(Pneumatic::OPEN);
-	delay(100);
-	chassis.moveToPoint(-6, 24, 1500, {.forwards = false}, false);
-	chassis.turnToHeading(180, 1000, {}, false);
-	cascade.score(0, 1000);
-	chassis.moveToPoint(-6, 8, 1500, {}, false);
-	claw.setState(Pneumatic::CLOSED);
-	chassis.turnToHeading(180, 1000, {}, false);
-	chassis.moveToPoint(-6, 24, 1500, {.forwards = false}, false);
-	chassis.turnToHeading(90, 1000, {}, false);
-	cascade.score(1.75, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-	chassis.moveToPoint(24, 24, 1500, {}, false);
-	chassis.turnToHeading(90, 1000, {}, false);
-	cascade.score(1, 1000);
-	cascade.waitUntilDone();
-	claw.setState(Pneumatic::OPEN);
-	delay(100);
-	chassis.moveToPoint(-6, 24, 1500, {.forwards = false}, false);*/
-
 }
 
 /**

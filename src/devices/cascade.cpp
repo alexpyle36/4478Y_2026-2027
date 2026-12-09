@@ -95,18 +95,18 @@ void Cascade::pid() {
  */
 void Cascade::score(double height, const int timeout, const scoreParams params) {
 	if (params.inHalfPins) {
+		height *= 0.4;
 		switch (params.goalType) {
 		case Goal::ALLIANCE:
-			height += 1;
+			height += 0.35;
 			break;
 		case Goal::NEUTRAL:
-			height += 2;
+			height += 0.75;
 			break;
 		case Goal::CENTER:
-			height += 3;
+			height += 1.15;
 			break;
 		}
-		height *= pinHeight / 2;
 	}
 	const int motorMaxSpeed = motorMaxRPM(motors);
 	const int speedLimit = params.maxspeed == -1
@@ -118,9 +118,9 @@ void Cascade::score(double height, const int timeout, const scoreParams params) 
 	pidTimeout = timeout;
 	waitUntilDone();
 	if (params.async) {
-		Task pid_task([this]() { pid(); });
+		Task pid_task([this]() { motors.move_absolute(pidTarget, pidMaxSpeed); });
 	} else {
-		pid();
+		motors.move_absolute(pidTarget, pidMaxSpeed);
 	}
 }	
 

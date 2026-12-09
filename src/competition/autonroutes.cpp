@@ -241,43 +241,43 @@ void right3_4_match_auto() {
     // --- preload: score pin 1 on the alliance goal ---
     claw.setState(Pneumatic::CLOSED);
     chassis.setPose(9.5, 6, 300);
-    cascade.score(1, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
     drivePID(26, 100, 1100);
-    cascade.score(0, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    cascade.score(0, 500, {.goalType = Goal::ALLIANCE});
     drivePID(10, 50, 500);
     claw.setState(Pneumatic::OPEN);
     // --- back up from the goal, go to the loader ---
     // turn MUST be synchronous (see left route note): async turn + sync
     chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
-    drivePID(-22, 100, 1050);
-    cascade.score(0, 500);
-    chassis.setPose(-3, 25, chassis.getPose().theta);
-    chassis.moveToPose(0, 4, 180, 1000, {.minSpeed = 100});
+    drivePID(-33, 100, 1150);
+    cascade.score(0, 500, {.inHalfPins = false});
+    chassis.setPose(6, 25, 270);
+    chassis.moveToPose(0, 4, 180, 1500, {.minSpeed = 100});
     chassis.waitUntilDone();
     claw.setState(Pneumatic::CLOSED);
     delay(200);
     // --- pin 2: lift, back out, score ---
-    cascade.score(1.5, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
     drivePID(-17, 100, 700);
-    chassis.moveToPose(0, 25, 270, 1100, {.minSpeed = 80}, false);
-    cascade.score(1, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
-    drivePID(10, 50, 500);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 20});
+    drivePID(26, 100, 1000);
+    cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
     claw.setState(Pneumatic::OPEN);
     delay(500); // let the async push finish before the sync drive starts
     // --- back up, loader again ---
     chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
     drivePID(-22, 100, 1050);
-    cascade.score(0, 500);
-    chassis.setPose(-3, 25, chassis.getPose().theta);
+    cascade.score(0, 500, {.inHalfPins = false});
+    chassis.setPose(3, 25, chassis.getPose().theta);
     chassis.moveToPose(0, 4, 180, 1000, {.minSpeed = 100});
     chassis.waitUntilDone();
     claw.setState(Pneumatic::CLOSED);
     delay(200);
     // --- pin 3: lift, back out, score ---
-    cascade.score(1.5, 1000, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    cascade.score(3, 1000, {.goalType = Goal::ALLIANCE});
     drivePID(-17, 100, 700);
     chassis.moveToPose(0, 25, 270, 1100, {.minSpeed = 80}, false);
-    cascade.score(2, 500, {.inHalfPins = true, .goalType = Goal::ALLIANCE});
+    cascade.score(2, 500, {.goalType = Goal::ALLIANCE});
     drivePID(10, 50, 500);
     claw.setState(Pneumatic::OPEN);
     delay(500); // let the async push finish before the sync drive starts
