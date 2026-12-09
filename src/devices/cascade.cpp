@@ -150,8 +150,8 @@ void Cascade::brake() {
 /** @return Encoder-derived average cascade height in inches. */
 double Cascade::getHeightAll() {
 	double totalPos = 0.0;
-	for (const auto& motor : motors.get_position_all()) {
-		totalPos += motor;
+	for (std::size_t i = 0; i < motors.size(); i++) {
+		totalPos += motors.get_position(i);
 	}
 	const double averagePos = (totalPos / motors.size());
 	const double height = degreesToInches(averagePos) + startingHeight;
