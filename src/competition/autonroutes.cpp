@@ -252,17 +252,16 @@ void right3a_match_auto() {
     // --- back up from the goal, go to the loader ---
     // turn MUST be synchronous (see left route note): async turn + sync
     drivePID(-6, 100, 500);
-    chassis.turnToHeading(265, 1000, {.minSpeed = 60}, false);
-    drivePID(-35, 100, 1150);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
+    drivePID(-30, 100, 1000);
     cascade.score(0, 500, {.inHalfPins = false});
-    chassis.setPose(0, 25, 270);
-    delay(50);
-    chassis.moveToPose(0, 6, 180, 1500, {.minSpeed = 100}, false);
+    chassis.setPose(-6.5, 25, 270);
+    delay(70);
+    chassis.moveToPose(0, 7, 180, 1500, {.minSpeed = 127}, false);
     claw.setState(Pneumatic::CLOSED);
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(-21, 100, 1000);
-    delay(100);
+    drivePID(-8, 100, 1000);
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     drivePID(24, 100, 1000);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
@@ -271,7 +270,7 @@ void right3a_match_auto() {
     delay(100); // let the pin settle before backing up
     // --- back up, loader again ---
     chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
-    drivePID(-22, 100, 1050);
+    drivePID(-20, 100, 1350);
     cascade.score(0, 500, {.inHalfPins = false});
     chassis.setPose(3, 25, chassis.getPose().theta);
     chassis.moveToPose(0, 4, 180, 1000, {.minSpeed = 100}, false);
@@ -279,7 +278,7 @@ void right3a_match_auto() {
     delay(100);
     // --- pin 3: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(-21, 100, 1000);
+    drivePID(-18, 100, 1000);
     delay(100);
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     drivePID(24, 100, 1000);
@@ -297,7 +296,7 @@ void right3a_match_auto() {
     delay(100);
     // --- pin 4: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(-21, 100, 1000);
+    drivePID(-18, 100, 1000);
     delay(100);
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     drivePID(24, 100, 1000);
@@ -315,7 +314,7 @@ void right3a_match_auto() {
     delay(100);
     // --- pin 5: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(-21, 100, 1000);
+    drivePID(-18, 100, 1000);
     delay(100);
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     drivePID(24, 100, 1000);

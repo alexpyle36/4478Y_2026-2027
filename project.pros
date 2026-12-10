@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "4478Y_R13",
+    "project_name": "4478Y_S",
     "target": "v5",
     "templates": {
       "LemLib": {
@@ -637,7 +637,7 @@
     "upload_options": {
       "description": "",
       "icon": "pizza",
-      "slot": 6
+      "slot": 5
     },
     "use_early_access": false
   }

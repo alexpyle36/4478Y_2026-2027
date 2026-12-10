@@ -35,7 +35,8 @@ void mainDisp_fn() {
             overheated += 2;
         }
         if (!autonIsRuning) {
-                switch (overheated) {
+            master.print(2, 0, "C: %.3f", cascade.getHeightAll(false));
+            /*switch (overheated) {
                 case 0:
                     master.print(2, 0, "Heated: None   ");
                     break;
@@ -48,7 +49,7 @@ void mainDisp_fn() {
                 case 3:
                     master.print(2, 0, "Heated: All    ");
                     break;
-            }
+            }*/
         }
         else if (expectedHeading == 0 && expectedDistance == 0) master.print(2, 0, "θ: %.3f", chassis.getPose().theta);
         delay(100);

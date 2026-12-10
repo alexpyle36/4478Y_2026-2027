@@ -28,6 +28,7 @@ lemlib::ExpoDriveCurve steer_curve(6, // Out of 127
  */
 void buttons_fn() {
 	int toggleState;
+	bool matchloaderRaise;
 	while (true) {
 		const bool buttonL1 = master.get_digital(E_CONTROLLER_DIGITAL_L1);
 		const bool buttonR1 = master.get_digital(E_CONTROLLER_DIGITAL_R1);
@@ -38,15 +39,19 @@ void buttons_fn() {
 
 		if (buttonB) claw.setState(claw.getState() == Pneumatic::CLOSED ? Pneumatic::OPEN : Pneumatic::CLOSED);
 
-		if (claw.getState() == Pneumatic::CLOSED && cascade.getHeightAll(false) < 0.9) {
-			cascade.score(0.10, 100, {.async = false});
+		if (claw.getState() == Pneumatic::CLOSED && cascade.getHeightAll(false) < 0.2) {
+			cascade.move();
+			matchloaderRaise = false;
+		} else if (matchloaderRaise == false) {
+			cascade.brake();
+			matchloaderRaise = true;
 		}
 
 		if (buttonX) pullToggle.setState(pullToggle.getState() == Pneumatic::DOWN ? Pneumatic::UP : Pneumatic::DOWN);
 		
 		if (buttonR1 && !buttonL1) cascade.move();
 		else if (buttonL1 && !buttonR1) cascade.move({.up = false});
-		else cascade.brake();
+		else if (!(claw.getState() == Pneumatic::CLOSED || cascade.getHeightAll(false) < 0.2)) cascade.brake();
 		delay(20);
 	}
 }
