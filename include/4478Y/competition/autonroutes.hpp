@@ -30,8 +30,11 @@ extern bool autonIsRuning;
  */
 void autonRoute(autonroute route, autonquadrant quadrant);
 
-/** Left-side 3-pin match route, N left3_4 style. See autonroutes.cpp. */
-void left3_4_match_auto();
+/** Left-side 3-pin match route. See autonroutes.cpp. */
+void left3a_match_auto();
 
-/** Right-side 3-pin match route, mirror of left3_4. See autonroutes.cpp. */
-void right3_4_match_auto();
+/** Right-side 3-pin match route, mirror of left3a. See autonroutes.cpp. */
+void right3a_match_auto();
+
+/** Right-side 5-pin on mid skills route. See autonroutes.cpp. */
+void right1a_5m_skills_auto();
