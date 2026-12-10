@@ -39,7 +39,7 @@ void buttons_fn() {
 		if (buttonB) claw.setState(claw.getState() == Pneumatic::CLOSED ? Pneumatic::OPEN : Pneumatic::CLOSED);
 
 		if (claw.getState() == Pneumatic::CLOSED && cascade.getHeightAll(false) < 0.9) {
-			cascade.score(0.11, 100, {.async = false});
+			cascade.score(0.10, 100, {.async = false});
 		}
 
 		if (buttonX) pullToggle.setState(pullToggle.getState() == Pneumatic::DOWN ? Pneumatic::UP : Pneumatic::DOWN);
