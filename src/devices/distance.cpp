@@ -1,4 +1,4 @@
-#include "main.h"
+#include "main.h" // IWYU pragma: keep
 #include "4478Y/devices/devices.hpp"
 #include "4478Y/devices/distance.hpp"
 

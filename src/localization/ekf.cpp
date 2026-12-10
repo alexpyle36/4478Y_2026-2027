@@ -6,10 +6,11 @@
  * stored internally in radians.
  */
 #include "4478Y/localization/ekf.hpp" // IWYU pragma: keep
-#include "main.h"
+#include "main.h" // IWYU pragma: keep
 #include "4478Y/devices/devices.hpp"
 #include "4478Y/misc/math.hpp"
 #include <cmath>
+#include "lemlib/pose.hpp"
 
 Ekf poseEkf;
 

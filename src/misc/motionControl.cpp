@@ -1,6 +1,6 @@
 #include "lemlib/util.hpp"
-#include "main.h"
-#include "api.h"
+#include "main.h" // IWYU pragma: keep
+#include "api.h" // IWYU pragma: keep
 #include "pros/motors.hpp"
 #include "lemlib/api.hpp" // IWYU pragma: keep
 #include "lemlib/chassis/chassis.hpp"

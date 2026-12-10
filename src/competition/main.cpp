@@ -5,12 +5,7 @@
 #include "main.h" // IWYU pragma: keep
 #include "4478Y/api.hpp" // IWYU pragma: keep
 #include "4478Y/devices/devices.hpp"
-#include "4478Y/devices/pneumatics.hpp"
-#include "4478Y/misc/motionControl.hpp"
-#include "lemlib/util.hpp"
-#include "pros/rtos.h"
 #include <cmath>
-#include <numbers>
 
 using namespace pros;
 

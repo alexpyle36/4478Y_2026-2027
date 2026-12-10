@@ -2,7 +2,7 @@
  * @file pid.cpp
  * @brief Chassis motion routines used to evaluate lateral and angular control.
  */
-#include "main.h"
+#include "main.h" // IWYU pragma: keep
 #include "4478Y/competition/initialize.hpp"
 #include "4478Y/devices/devices.hpp"
 #include "4478Y/misc/pid.hpp"

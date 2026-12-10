@@ -6,12 +6,10 @@
  * convention. Quadrant-specific routes mirror these base coordinates.
  */
 #include "lemlib/chassis/chassis.hpp"
-#include "lemlib/util.hpp"
 #include "main.h" // IWYU pragma: keep
 #include "4478Y/competition/autonRoutes.hpp"
 #include "4478Y/devices/devices.hpp"
 #include "4478Y/misc/motionControl.hpp" // drivePID / drivePIDAsync used by left/right3_4
-#include "pros/rtos.h"
 
 using namespace pros;
 
