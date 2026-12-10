@@ -260,21 +260,17 @@ void right3_4_match_auto() {
     chassis.setPose(0, 25, 270);
     delay(50);
     chassis.moveToPose(0, 6, 180, 1500, {.minSpeed = 100}, false);
-    chassis.waitUntilDone();
-    chassis.setPose(0, 6, chassis.getPose().theta);
-    delay(50);
     claw.setState(Pneumatic::CLOSED);
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
     drivePID(-21, 100, 1000);
-    chassis.setPose(chassis.getPose().x, chassis.getPose().y, 180);
     delay(100);
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     drivePID(24, 100, 1000);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
     delay(200); // let the lift drop to 0.75 rot before opening (score is fire-and-forget)
     claw.setState(Pneumatic::OPEN);
-    delay(500); // let the pin settle before backing up
+    delay(100); // let the pin settle before backing up
     // --- back up, loader again ---
     chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
     drivePID(-22, 100, 1050);
@@ -282,16 +278,55 @@ void right3_4_match_auto() {
     chassis.setPose(3, 25, chassis.getPose().theta);
     chassis.moveToPose(0, 4, 180, 1000, {.minSpeed = 100}, false);
     claw.setState(Pneumatic::CLOSED);
-    delay(200);
+    delay(100);
     // --- pin 3: lift, back out, score ---
-    cascade.score(3, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(-23, 100, 700);
-    chassis.turnToHeading(270, 1000, {.minSpeed = 20});
-    drivePID(21, 100, 1000);
-    cascade.score(2, 500, {.goalType = Goal::ALLIANCE});
-    delay(200); // let the lift drop to 1.15 rot before opening (score is fire-and-forget)
+    cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
+    drivePID(-21, 100, 1000);
+    delay(100);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
+    drivePID(24, 100, 1000);
+    cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
+    delay(200); // let the lift drop to 0.75 rot before opening (score is fire-and-forget)
     claw.setState(Pneumatic::OPEN);
-    delay(500); // let the pin settle
+    delay(100); // let the pin settle before backing up
+    // --- back up, loader again ---
+    chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
+    drivePID(-22, 100, 1050);
+    cascade.score(0, 500, {.inHalfPins = false});
+    chassis.setPose(3, 25, chassis.getPose().theta);
+    chassis.moveToPose(0, 4, 180, 1000, {.minSpeed = 100}, false);
+    claw.setState(Pneumatic::CLOSED);
+    delay(100);
+    // --- pin 4: lift, back out, score ---
+    cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
+    drivePID(-21, 100, 1000);
+    delay(100);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
+    drivePID(24, 100, 1000);
+    cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
+    delay(200); // let the lift drop to 0.75 rot before opening (score is fire-and-forget)
+    claw.setState(Pneumatic::OPEN);
+    delay(100); // let the pin settle before backing up
+    // --- back up, loader again ---
+    chassis.turnToHeading(270, 1000, {.minSpeed = 20}, false);
+    drivePID(-22, 100, 1050);
+    cascade.score(0, 500, {.inHalfPins = false});
+    chassis.setPose(3, 25, chassis.getPose().theta);
+    chassis.moveToPose(0, 4, 180, 1000, {.minSpeed = 100}, false);
+    claw.setState(Pneumatic::CLOSED);
+    delay(100);
+    // --- pin 5: lift, back out, score ---
+    cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
+    drivePID(-21, 100, 1000);
+    delay(100);
+    chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
+    drivePID(24, 100, 1000);
+    cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
+    delay(200); // let the lift drop to 0.75 rot before opening (score is fire-and-forget)
+    claw.setState(Pneumatic::OPEN);
+    delay(100); // let the pin settle before backing up
+    // --- move whole stack to mid ---
+    
 }
 
 /**
