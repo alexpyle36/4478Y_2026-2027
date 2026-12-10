@@ -7,10 +7,10 @@
 extern double slewStep;
 extern double slew(double, double);
 // fwdVal = inches (or deg for turn fns). maxSpeed 0-100
-extern void drivePID(double, double maxSpeedPercent = 100.0, double timeout = 3000, bool claw = false);
+extern void drivePID(double, double maxSpeedPercent = 100.0, double timeout = 3000, bool claw = false, int thetaClampRange = 5);
 // same PID, but the target is motor rotations straight from the encoders
 // (drive motors are MotorUnits::rotations). 24 in = 3.70 rotations.
-extern void drivePIDRotations(double rotations, double maxSpeedPercent = 100.0, double timeout = 3000, bool claw = false);
+extern void drivePIDRotations(double rotations, double maxSpeedPercent = 100.0, double timeout = 3000, bool claw = false, int thetaClampRange = 5);
 extern void driveProfiled(double inches, double maxSpeedPercent = 100.0, double timeout = 3000);
 extern double profileVelocityRpm(double progressRev, double remainingRev, double maxVelRpm);
 extern void drivePIDAsync(double, double maxSpeedPercent = 100.0, double timeout = 3000);

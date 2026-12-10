@@ -83,7 +83,7 @@ double slew(double val, double fwdVal)
 // returned rotations). drivePID() converts inches -> rotations and calls
 // this; drivePIDRotations() passes rotations in. gains are the old
 // degree-based gains x360, because the error is now ~3.7 instead of ~1333.
-static void drivePIDRotationsImpl(double target, double maxSpeedPercent, double timeout, bool claw)
+static void drivePIDRotationsImpl(double target, double maxSpeedPercent, double timeout, bool claw, float thetaClampRange)
 {
 
     double kP = 54.0; // 0.15 * 360
@@ -188,7 +188,7 @@ static void drivePIDRotationsImpl(double target, double maxSpeedPercent, double 
         left_mg.move(motorPower);
         right_mg.move(motorPower);
 
-        if (std::fabsf(deltaTheta) <= 20) {
+        if (std::fabsf(deltaTheta) <= thetaClampRange) {
             chassis.setPose(chassis.getPose().x, chassis.getPose().y, prevTheta);
             currTheta = chassis.getPose().theta;
         }
@@ -227,18 +227,18 @@ static void drivePIDRotationsImpl(double target, double maxSpeedPercent, double 
     }
 }
 
-void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw)
+void drivePID(double fwdVal, double maxSpeedPercent, double timeout, bool claw, int thetaClampRange)
 {
     // inches -> motor rotations: 24 in = 3.70 rotations on 2.75" wheels, 36:48 gearing
     const double diameter = 2.75;
     const double pi = 3.14159;
     double denom = (diameter * pi) * (36.0 / 48.0); // inches per motor revolution
-    drivePIDRotationsImpl(fwdVal / denom, maxSpeedPercent, timeout, claw);
+    drivePIDRotationsImpl(fwdVal / denom, maxSpeedPercent, timeout, claw, thetaClampRange);
 }
 
-void drivePIDRotations(double rotations, double maxSpeedPercent, double timeout, bool claw)
+void drivePIDRotations(double rotations, double maxSpeedPercent, double timeout, bool claw, float thetaClampRange)
 {
-    drivePIDRotationsImpl(rotations, maxSpeedPercent, timeout, claw);
+    drivePIDRotationsImpl(rotations, maxSpeedPercent, timeout, claw, thetaClampRange);
 }
 
 static std::atomic<bool> drivePidStopRequested(false);
