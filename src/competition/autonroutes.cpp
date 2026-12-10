@@ -245,7 +245,7 @@ void right3a_match_auto() {
     claw.setState(Pneumatic::CLOSED);
     chassis.setPose(9.5, 6, 300);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(26, 100, 1100);
+    //drivePID(26, 100, 1100);
     cascade.score(0, 500, {.goalType = Goal::ALLIANCE});
     drivePID(10, 50, 200);
     claw.setState(Pneumatic::OPEN);
@@ -261,7 +261,7 @@ void right3a_match_auto() {
     claw.setState(Pneumatic::CLOSED);
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
-    //drivePID(-8, 100, 1000);
+    drivePID(-8, 100, 1000);
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     drivePID(24, 100, 1000);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
