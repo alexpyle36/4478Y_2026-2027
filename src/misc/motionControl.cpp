@@ -1,3 +1,4 @@
+#include "lemlib/util.hpp"
 #include "main.h"
 #include "api.h"
 #include "pros/motors.hpp"
@@ -7,6 +8,7 @@
 #include "4478Y/misc/motionControl.hpp"
 #include <algorithm>
 #include <atomic>
+#include <cstdint>
 #include <memory>
 #include <cmath>
 #include "pros/rtos.hpp"
@@ -98,12 +100,12 @@ static void drivePIDRotationsImpl(double target, double maxSpeedPercent, double 
     left_mg.tare_position_all();
     right_mg.tare_position_all();
 
-    double startTime = pros::millis();
+    const uint32_t startTime = pros::millis();
     double error = 0;
     double prevError = 0;
     double integral = 0;
     
-    const double pollingRate = 20;
+    const uint32_t pollingRate = 20;
     const double errorThreshold = 5.0 / 360.0; // 5 motor degrees, in rotations
     int inGoal = 0;
     const int goalsNeeded = 2;
@@ -114,9 +116,13 @@ static void drivePIDRotationsImpl(double target, double maxSpeedPercent, double 
     double maxMotor = (maxSpeedPercent / 100.0) * 127.0;
 
     bool hasMoved = false;
+
+    float prevTheta = chassis.getPose().theta;
     
     while (inGoal < goalsNeeded)
     {
+        uint32_t currTime = pros::millis();
+
         double leftAvg = (leftF.get_position() + leftB.get_position()) / 2;
         double rightAvg = (rightF.get_position() + rightB.get_position()) / 2;
 
@@ -143,8 +149,6 @@ static void drivePIDRotationsImpl(double target, double maxSpeedPercent, double 
         double errorInches = fabs(error) * denom; // error in rotations, denom in inches/rev
         double currentKP = kP;
         double currentKD = kD;
-        
-
        
         // Proportional term
         double P = error * currentKP;
@@ -174,9 +178,20 @@ static void drivePIDRotationsImpl(double target, double maxSpeedPercent, double 
             break;
         }
 
+        // get current heading of bot
+        float currTheta = chassis.getPose().theta;
+
+        // get the change in heading from cycle to cycle
+        const float deltaTheta = lemlib::angleError(currTheta, prevTheta);
+
         // Move motors
         left_mg.move(motorPower);
         right_mg.move(motorPower);
+
+        if (std::fabsf(deltaTheta) <= 20) {
+            chassis.setPose(chassis.getPose().x, chassis.getPose().y, prevTheta);
+            currTheta = chassis.getPose().theta;
+        }
 
         if (hasMoved && fabs(error) < errorThreshold)
         {
@@ -196,8 +211,9 @@ static void drivePIDRotationsImpl(double target, double maxSpeedPercent, double 
         }
 
         prevError = error;
+        prevTheta = currTheta;
         
-        pros::delay(pollingRate);
+        Task::delay_until(&currTime, pollingRate);
     }
 
     left_mg.brake();
