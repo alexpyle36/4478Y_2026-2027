@@ -244,9 +244,9 @@ void right3a_match_auto() {
     // --- preload: score pin 1 on the alliance goal ---
     claw.setState(Pneumatic::CLOSED);
     chassis.setPose(9.5, 6, 300);
-    cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
+    //cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
     //drivePID(26, 100, 1100);
-    cascade.score(0, 500, {.goalType = Goal::ALLIANCE});
+    //cascade.score(0, 500, {.goalType = Goal::ALLIANCE});
     drivePID(10, 50, 200);
     claw.setState(Pneumatic::OPEN);
     // --- back up from the goal, go to the loader ---
