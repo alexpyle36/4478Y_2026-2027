@@ -255,13 +255,13 @@ void right3a_match_auto() {
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     drivePID(-30, 100, 1000);
     cascade.score(0, 500, {.inHalfPins = false});
-    chassis.setPose(-6.5, 25, 270);
+    chassis.setPose(-7, 25, 270);
     delay(70);
     chassis.moveToPose(0, 7, 180, 1500, {.minSpeed = 127}, false);
     claw.setState(Pneumatic::CLOSED);
     // --- pin 2: lift, back out, score ---
     cascade.score(2, 1000, {.goalType = Goal::ALLIANCE});
-    drivePID(-8, 100, 1000);
+    //drivePID(-8, 100, 1000);
     chassis.turnToHeading(270, 1000, {.minSpeed = 60}, false);
     drivePID(24, 100, 1000);
     cascade.score(1, 1000, {.goalType = Goal::ALLIANCE});
