@@ -6,14 +6,14 @@ using namespace pros;
 Pneumatic::Pneumatic(adi::DigitalOut& pnuematic) : piston(pnuematic) {}
 
 /** Command the pneumatic output only when the requested state changes. */
-void Pneumatic::setState(const clawState state) {
-	if (currentClawState != state) {
-		currentClawState = state;
+void Pneumatic::setState(const State state) {
+	if (currentState != state) {
+		currentState = state;
 		piston.set_value(state);
 	}
 }
 
 /** @return The last claw state commanded through this object. */
-Pneumatic::clawState Pneumatic::getState() {
-	return currentClawState;
+Pneumatic::State Pneumatic::getState() {
+	return currentState;
 }

@@ -53,14 +53,15 @@ class Cascade {
         void brake();
 
         /** @return Estimated cascade height in inches. */
-        double getHeightAll();
+        double getHeightAll(bool inInches = true);
 
         /** 
          * @brief Estimate the height of a single cascade motor.
          * @param motorIndex Index of the motor in the configured group.
-         * @return Estimated cascade motor height in inches. 
+         * @param inInches whether the height is in inches or rotations.
+         * @return Estimated cascade motor height in units. 
          */
-        double getHeight(int motorIndex);
+        double getHeight(int motorIndex, bool inInches = true);
 
         /** @return Maximum velocity supported by the configured motor gearing. */
 

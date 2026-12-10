@@ -8,18 +8,20 @@ class Pneumatic{
         explicit Pneumatic(pros::adi::DigitalOut& pnuematic);
 
         /** Logical claw states map directly to the pneumatic output value. */
-        enum clawState {
+        enum State {
             CLOSED = true,
-            OPEN = false
+            OPEN = false,
+            UP = true,
+            DOWN = false
         };
 
         /** Set the pneumatic output unless the requested state is already active. */
-        void setState(clawState state);
+        void setState(State state);
 
         /** @return The last state commanded through this object. */
-        clawState getState();
+        State getState();
     private:
         pros::adi::DigitalOut piston;
 
-        clawState currentClawState = CLOSED;
+        State currentState = OPEN;
 };

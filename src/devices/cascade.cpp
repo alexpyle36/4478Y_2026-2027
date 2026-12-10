@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <type_traits>
 
 using namespace pros;
 
@@ -148,18 +149,19 @@ void Cascade::brake() {
 }
 
 /** @return Encoder-derived average cascade height in inches. */
-double Cascade::getHeightAll() {
+double Cascade::getHeightAll(bool inInches) {
 	double totalPos = 0.0;
 	for (std::size_t i = 0; i < motors.size(); i++) {
 		totalPos += motors.get_position(i);
 	}
 	const double averagePos = (totalPos / motors.size());
-	const double height = rotationsToInches(averagePos) + startingHeight;
-	return height;
+	double averagePosInches = rotationsToInches(averagePos) + startingHeight;
+	if (inInches) return averagePosInches;
+	return averagePos;
 }
 
 /** @return Encoder-derived cascade motor height in inches. */
-double Cascade::getHeight(int motorIndex) {
+double Cascade::getHeight(int motorIndex, bool inInches) {
 	const double pos = motors.get_position(motorIndex);
 	const double height = rotationsToInches(pos) + startingHeight;
 	return height;
