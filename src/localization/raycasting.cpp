@@ -86,37 +86,38 @@ lemlib::Pose DistanceSensors::rayCasting(const lemlib::Pose& distPose, const boo
 	const float alpha = std::atan2(B, A);
 	const float R = std::sqrt(std::pow(A, 2) + std::pow(B, 2));
 	const float distTheta = lemlib::radToDeg(alpha + (rightSideOfWall * std::acos(FIELD_LENGTH / R)));
+	const float cosTheta = std::cos(lemlib::degToRad(distTheta)); // distTheta is degrees; cos needs radians
 	switch (frontWall) {
 		case Wall::North:
-			distX = ((((FIELD_LENGTH / 2) - (rDist + rVertOffset) * std::cos(distTheta))
-					+ ((FIELD_LENGTH / -2) + (lDist + lVertOffset) * std::cos(distTheta)))
+			distX = ((((FIELD_LENGTH / 2) - (rDist + rVertOffset) * cosTheta)
+					+ ((FIELD_LENGTH / -2) + (lDist + lVertOffset) * cosTheta))
 					/ 2) * MM_TO_IN;
-			distY = ((((FIELD_LENGTH / 2) - (fDist + fVertOffset) * std::cos(distTheta))
-					+ ((FIELD_LENGTH / -2) + (bDist + bVertOffset) * std::cos(distTheta)))
+			distY = ((((FIELD_LENGTH / 2) - (fDist + fVertOffset) * cosTheta)
+					+ ((FIELD_LENGTH / -2) + (bDist + bVertOffset) * cosTheta))
 					 / 2) * MM_TO_IN;
 			break;
 		case Wall::East:
-			distX = ((((FIELD_LENGTH / 2) - (fDist + fVertOffset) * std::cos(distTheta))
-			+ ((FIELD_LENGTH / -2) + (bDist + bVertOffset) * std::cos(distTheta)))
+			distX = ((((FIELD_LENGTH / 2) - (fDist + fVertOffset) * cosTheta)
+			+ ((FIELD_LENGTH / -2) + (bDist + bVertOffset) * cosTheta))
 			 / 2) * MM_TO_IN;
-			distY = ((((FIELD_LENGTH / 2) - (lDist + rVertOffset) * std::cos(distTheta))
-			+ ((FIELD_LENGTH / -2) + (rDist + rVertOffset) * std::cos(distTheta)))
+			distY = ((((FIELD_LENGTH / 2) - (lDist + rVertOffset) * cosTheta)
+			+ ((FIELD_LENGTH / -2) + (rDist + rVertOffset) * cosTheta))
 			 / 2) * MM_TO_IN;
 			break;
 		case Wall::South:
-			distX = ((((FIELD_LENGTH / 2) - (lDist + rVertOffset) * std::cos(distTheta))
-			+ ((FIELD_LENGTH / -2) + (rDist + rVertOffset) * std::cos(distTheta)))
+			distX = ((((FIELD_LENGTH / 2) - (lDist + rVertOffset) * cosTheta)
+			+ ((FIELD_LENGTH / -2) + (rDist + rVertOffset) * cosTheta))
 			/ 2) * MM_TO_IN;
-			distY = ((((FIELD_LENGTH / 2) - (bDist + bVertOffset) * std::cos(distTheta))
-			+ ((FIELD_LENGTH / -2) + (fDist + fVertOffset) * std::cos(distTheta)))
+			distY = ((((FIELD_LENGTH / 2) - (bDist + bVertOffset) * cosTheta)
+			+ ((FIELD_LENGTH / -2) + (fDist + fVertOffset) * cosTheta))
 			/ 2) * MM_TO_IN;
 			break;
 		case Wall::West:
-			distX = ((((FIELD_LENGTH / 2) - (bDist + bVertOffset) * std::cos(distTheta)) 
-			+ ((FIELD_LENGTH / -2) + (fDist + fVertOffset) * std::cos(distTheta)))
+			distX = ((((FIELD_LENGTH / 2) - (bDist + bVertOffset) * cosTheta) 
+			+ ((FIELD_LENGTH / -2) + (fDist + fVertOffset) * cosTheta))
 			/ 2) * MM_TO_IN;
-			distY = ((((FIELD_LENGTH / 2) - (rDist + rVertOffset) * std::cos(distTheta))
-			+ ((FIELD_LENGTH / -2) + (lDist + lVertOffset) * std::cos(distTheta))) 
+			distY = ((((FIELD_LENGTH / 2) - (rDist + rVertOffset) * cosTheta)
+			+ ((FIELD_LENGTH / -2) + (lDist + lVertOffset) * cosTheta)) 
 			/ 2) * MM_TO_IN;
 			break;
 	}
